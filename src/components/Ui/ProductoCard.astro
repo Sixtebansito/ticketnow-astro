@@ -1,0 +1,188 @@
+---
+interface Props {
+  categoria: string;
+  titulo: string;
+  precio: string;
+  descripcion: string;
+  tallas: string[];
+  colores: string[];
+  inventario?: { talla: string, stock: number }[];
+}
+
+const { categoria, titulo, precio, descripcion, tallas, colores, inventario } = Astro.props;
+---
+
+<div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 rounded-3xl overflow-hidden shadow-sm dark:shadow-none hover:border-purple-500/30 dark:hover:border-purple-500/30 transition-all duration-300 flex flex-col h-105 group product-card">
+  <div class="h-64 bg-linear-to-tr from-purple-900/40 to-indigo-900/40 dark:from-purple-900/20 dark:to-indigo-950/40 relative flex items-center justify-center overflow-hidden">
+    <div class="absolute inset-0 bg-purple-600/5 group-hover:scale-105 transition-transform duration-500"></div>
+    <span class="text-xs font-bold tracking-widest text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-600/20 px-3 py-1 rounded-full absolute top-4 left-4 uppercase">
+      {categoria}
+    </span>
+  </div>
+
+  <div class="p-6 flex flex-col grow">
+    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+      {titulo}
+    </h3>
+    <p class="text-purple-600 dark:text-yellow-400 font-extrabold text-2xl mb-3">
+      {precio}
+    </p>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-6 leading-relaxed grow">
+      {descripcion}
+    </p>
+
+    <div class="space-y-4 border-t border-gray-100 dark:border-white/5 pt-4 mb-6">
+      {tallas.length > 0 && (
+        <div>
+          <span class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Talla</span>
+          <div class="flex gap-2 flex-wrap talla-container">
+            {tallas.map((talla) => {
+              const inv = inventario?.find(i => i.talla === talla);
+              const stock = inv ? inv.stock : (inventario && inventario.length > 0 ? 0 : 10);
+              const isAgotado = stock === 0;
+
+              return (
+                <button 
+                  class={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-colors btn-talla ${isAgotado ? 'opacity-50 cursor-not-allowed border-gray-300 bg-gray-100 text-gray-400 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-500' : 'border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-[#1a1a24] text-gray-700 dark:text-gray-300 hover:border-purple-500'}`}
+                  disabled={isAgotado}
+                  data-stock={stock}
+                  data-talla={talla}
+                >
+                  {talla} {isAgotado && '(Agotado)'}
+                </button>
+              );
+            })}
+          </div>
+          <div class="stock-warning hidden text-xs font-bold mt-2"></div>
+        </div>
+      )}
+
+      {colores.length > 0 && (
+        <div>
+          <span class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Color</span>
+          <div class="flex gap-3 color-container">
+            {colores.map((color) => (
+              <button 
+                class="w-6 h-6 rounded-full border-2 border-transparent hover:scale-110 transition-transform focus:outline-none btn-color relative" 
+                style={`background-color: ${color};`}
+                title={color}
+              >
+                <span class="sr-only">{color}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+
+    <button 
+        class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-purple-600/10 btn-add-cart"
+        data-id={titulo.toLowerCase().replace(/\s+/g, '-')}
+        data-title={titulo}
+        data-price={precio.replace('$', '')}
+        data-category={categoria}
+    >
+        Agregar al carrito
+    </button>
+  </div>
+</div>
+
+<script>
+  // Lógica interactiva para la selección de atributos dentro de las tarjetas
+  const setupProductCards = () => {
+    const cards = document.querySelectorAll('.product-card');
+
+    cards.forEach(card => {
+      const tallas = card.querySelectorAll('.btn-talla');
+      const colores = card.querySelectorAll('.btn-color');
+      const btnCart = card.querySelector('.btn-add-cart') as HTMLButtonElement | null;
+
+      const stockWarning = card.querySelector('.stock-warning') as HTMLElement | null;
+
+      // Interacción de Tallas
+      tallas.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.hasAttribute('disabled')) return;
+          
+          tallas.forEach(t => t.classList.remove('border-purple-600', 'bg-purple-50', 'dark:bg-purple-950/30', 'text-purple-600'));
+          btn.classList.add('border-purple-600', 'bg-purple-50', 'dark:bg-purple-950/30', 'text-purple-600');
+          
+          if (stockWarning) {
+            const stockStr = btn.getAttribute('data-stock');
+            if (stockStr) {
+                const stock = parseInt(stockStr);
+                if (stock > 0 && stock < 5) {
+                    stockWarning.textContent = `ATENCION, SOLO QUEDAN ${stock} RESTANTES`;
+                    stockWarning.className = "stock-warning text-xs font-bold mt-2 text-orange-500 dark:text-orange-400 block";
+                } else if (stock === 0) {
+                    stockWarning.textContent = "AGOTADO";
+                    stockWarning.className = "stock-warning text-xs font-bold mt-2 text-red-500 block";
+                } else {
+                    stockWarning.className = "stock-warning hidden";
+                }
+            } else {
+                stockWarning.className = "stock-warning hidden";
+            }
+          }
+        });
+      });
+
+      // Interacción de Colores
+      colores.forEach(btn => {
+        btn.addEventListener('click', () => {
+          colores.forEach(c => c.classList.remove('border-purple-600', 'scale-110'));
+          btn.classList.add('border-purple-600', 'scale-110');
+        });
+      });
+      // Reemplaza el bloque btnCart?.addEventListener... dentro de tu script por este:
+      btnCart?.addEventListener('click', () => {
+        const originalText = btnCart.textContent || 'Agregar al carrito';
+        btnCart.textContent = 'Comprobando stock...';
+        btnCart.disabled = true;
+
+        setTimeout(() => {
+          // Guardar en el carrito global
+          const item = {
+            id: btnCart.getAttribute('data-id'),
+            title: btnCart.getAttribute('data-title'),
+            price: parseFloat(btnCart.getAttribute('data-price') || '0'),
+            category: btnCart.getAttribute('data-category'),
+            type: 'mercancia',
+            quantity: 1
+          };
+
+          let cart = JSON.parse(localStorage.getItem('ticketnow_cart') || '[]');
+          const existingIndex = cart.findIndex((i: any) => i.id === item.id);
+          if (existingIndex > -1) cart[existingIndex].quantity += 1;
+          else cart.push(item);
+          localStorage.setItem('ticketnow_cart', JSON.stringify(cart));
+
+          // --- DISPARAR ANIMACIÓN DE VUELO ---
+          const rect = btnCart.getBoundingClientRect();
+          document.dispatchEvent(new CustomEvent('itemAddedToCart', {
+              detail: {
+                  startX: rect.left + rect.width / 2,
+                  startY: rect.top + rect.height / 2,
+                  title: item.title,
+                  // Para la mercancía usamos un gradiente por defecto
+                  bgClass: 'from-indigo-800 to-purple-800' 
+              }
+          }));
+
+          btnCart.textContent = '¡Agregado! ✅';
+          btnCart.classList.remove('bg-purple-600', 'hover:bg-purple-700');
+          btnCart.classList.add('bg-green-600');
+
+          setTimeout(() => {
+            btnCart.textContent = originalText;
+            btnCart.classList.remove('bg-green-600');
+            btnCart.classList.add('bg-purple-600', 'hover:bg-purple-700');
+            btnCart.disabled = false;
+          }, 1500);
+        }, 800);
+      });
+    });
+  };
+
+  document.addEventListener('DOMContentLoaded', setupProductCards);
+</script>

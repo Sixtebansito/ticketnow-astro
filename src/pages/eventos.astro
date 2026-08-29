@@ -1,0 +1,56 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Sections/header.astro';
+import Footer from '../components/Sections/footer.astro';
+import Busqueda from '../components/Sections/busqueda.astro';
+import EventoCard from '../components/Ui/EventoCard.astro';
+
+import { prisma } from '../lib/prisma';
+
+// Consultamos los eventos activos de la base de datos
+const eventosDB = await prisma.evento.findMany({
+    where: { activo: true },
+    orderBy: { fecha: 'asc' },
+    include: { tiposEntrada: true }
+});
+
+// Mapeamos los datos de la base de datos al formato del frontend
+const todosLosEventos = eventosDB.map(evento => {
+    let minPrice = evento.precio;
+    if (evento.tiposEntrada && evento.tiposEntrada.length > 0) {
+        minPrice = Math.min(...evento.tiposEntrada.map(t => t.precio));
+    }
+    
+    return {
+        id: evento.id,
+        cat: "Eventos", // Se podría agregar un campo categoría al modelo si se desea
+        tit: evento.titulo,
+        precio: `Desde: $${minPrice.toFixed(2)}`,
+        bg: "from-purple-800 to-purple-400", // Estilos por defecto
+        txt: "text-purple-600 dark:text-purple-400",
+        tag: "bg-purple-100 dark:bg-purple-600/20"
+    };
+});
+
+---
+
+<Layout>
+    <Header />
+    <main class="pt-32 pb-20 min-h-screen bg-gray-50 dark:bg-[#0a0a0e] transition-colors duration-300">
+        <div class="px-6 mx-auto mb-8 max-w-7xl">
+            <h1 class="mb-2 text-4xl font-extrabold text-gray-900 dark:text-white">Cartelera de Eventos</h1>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Encuentra tus boletos al instante.</p>
+        </div>
+
+        <Busqueda placeholder="Filtrar eventos..." filtros={["Conciertos", "Teatro", "Deportes"]} objetivoFiltro=".wrapper-evento" />
+
+        <div class="grid grid-cols-1 gap-6 px-6 mx-auto mt-8 max-w-7xl md:grid-cols-2 lg:grid-cols-3">
+            {todosLosEventos.map((ev) => (
+                <div class="wrapper-evento" data-title={ev.tit.toLowerCase()} data-category={ev.cat.toLowerCase()}>
+                    <EventoCard id={ev.id} categoria={ev.cat} titulo={ev.tit} precio={ev.precio} colorFondo={ev.bg} colorTexto={ev.txt} colorBgTag={ev.tag} />
+                </div>
+            ))}
+        </div>
+    </main>
+    <Footer />
+</Layout>

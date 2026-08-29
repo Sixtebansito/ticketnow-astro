@@ -1,0 +1,196 @@
+---
+interface Props {
+    placeholder?: string;
+    filtros?: string[];
+    esIndex?: boolean; 
+    redireccionUrl?: string; // ← ¡Devuelto para que tienda.astro funcione!
+    objetivoFiltro?: string; 
+}
+
+const { 
+    placeholder = "Busca artista, evento o lugar...",
+    filtros = ["Conciertos", "Teatro", "Deportes", "Festivales"],
+    esIndex = false,
+    redireccionUrl = "",
+    objetivoFiltro = ".group"
+} = Astro.props;
+
+// Clases dinámicas: Si es el index, la barra va centrada; si no, va alineada a la izquierda con los filtros
+const contenedorBusquedaClass = esIndex 
+    ? "flex flex-col items-center justify-center max-w-3xl mx-auto w-full relative" 
+    : "flex flex-col lg:flex-row items-center gap-4 w-full";
+---
+
+<section class="max-w-7xl mx-auto px-6 mt-4 mb-16 transition-colors duration-300 buscador-inteligente" 
+    data-es-index={esIndex ? "true" : "false"}
+    data-redirect={redireccionUrl}
+    data-target={objetivoFiltro}>
+    
+    {esIndex && (
+        <div class="flex justify-center mb-6 w-full">
+            <div class="bg-gray-200 dark:bg-[#1a1a24] p-1 rounded-full flex gap-1 border border-gray-300 dark:border-white/5">
+                <button type="button" class="btn-tipo-busqueda bg-purple-600 text-white px-5 md:px-8 py-2.5 rounded-full text-sm font-bold shadow-md transition-colors" data-destino="todos">
+                    🔍 Todos
+                </button>
+                <button type="button" class="btn-tipo-busqueda text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white px-5 md:px-8 py-2.5 rounded-full text-sm font-bold transition-colors" data-destino="eventos">
+                    🎟️ Eventos
+                </button>
+                <button type="button" class="btn-tipo-busqueda text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white px-5 md:px-8 py-2.5 rounded-full text-sm font-bold transition-colors" data-destino="mercancia">
+                    👕 Mercancía
+                </button>
+            </div>
+        </div>
+    )}
+
+    <div class={contenedorBusquedaClass}>
+        <div class="relative w-full grow">
+            <svg class="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            
+            <input type="text" placeholder={placeholder} 
+                class="input-buscador w-full bg-white dark:bg-[#12121a] border border-gray-300 dark:border-white/5 rounded-full py-4 pl-12 pr-28 md:pr-32 text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition shadow-sm dark:shadow-none"
+            >
+            
+            {esIndex && (
+                <button class="absolute right-2 top-1/2 -translate-y-1/2 bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-full text-sm font-bold transition shadow-md btn-ejecutar-busqueda">
+                    Buscar
+                </button>
+            )}
+        </div>
+
+        {!esIndex && (
+            <div class="flex gap-3 overflow-x-auto w-full lg:w-auto pb-2 lg:pb-0 items-center" style="scrollbar-width: none;">
+                <button class="btn-filtro bg-purple-600 text-white px-6 py-3 rounded-full text-sm font-semibold whitespace-nowrap transition shadow-lg shadow-purple-500/20" data-cat="todos">
+                    Todos
+                </button>
+                {filtros.map((filtro) => (
+                    <button class="btn-filtro bg-gray-200 dark:bg-[#1a1a24] text-gray-700 dark:text-gray-300 px-6 py-3 rounded-full text-sm font-medium whitespace-nowrap transition hover:bg-gray-300 dark:hover:bg-[#252530]" data-cat={filtro.toLowerCase()}>
+                        {filtro}
+                    </button>
+                ))}
+            </div>
+        )}
+    </div>
+</section>
+
+<script>
+    const setupBuscadores = () => {
+        const contenedores = document.querySelectorAll('.buscador-inteligente');
+
+        contenedores.forEach(contenedor => {
+            const esIndex = contenedor.getAttribute('data-es-index') === 'true';
+            const redirectUrl = contenedor.getAttribute('data-redirect');
+            const targetSelector = contenedor.getAttribute('data-target') || '.group';
+            const input = contenedor.querySelector('.input-buscador') as HTMLInputElement | null;
+            const botonesFiltro = contenedor.querySelectorAll('.btn-filtro');
+            const botonesTipo = contenedor.querySelectorAll('.btn-tipo-busqueda');
+            const btnEjecutar = contenedor.querySelector('.btn-ejecutar-busqueda');
+
+            if (!input) return;
+
+            // ==========================================
+            // LÓGICA 1: ESTAMOS EN EL INDEX
+            // ==========================================
+            if (esIndex) {
+                let destinoActual = 'todos'; 
+
+                botonesTipo.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        botonesTipo.forEach(b => {
+                            b.className = 'btn-tipo-busqueda text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white px-5 md:px-8 py-2.5 rounded-full text-sm font-bold transition-colors';
+                        });
+                        btn.className = 'btn-tipo-busqueda bg-purple-600 text-white px-5 md:px-8 py-2.5 rounded-full text-sm font-bold shadow-md transition-colors';
+                        
+                        destinoActual = btn.getAttribute('data-destino') || 'todos';
+                        
+                        if (destinoActual === 'eventos') input.placeholder = "Busca artista, evento o lugar...";
+                        else if (destinoActual === 'mercancia') input.placeholder = "Busca hoodies, gorras, accesorios...";
+                        else input.placeholder = "Busca en toda la plataforma...";
+                        
+                        input.focus();
+                    });
+                });
+
+                const ejecutarRedireccionIndex = () => {
+                    const textoBusqueda = encodeURIComponent(input.value.trim());
+                    if (destinoActual === 'todos') {
+                        window.location.href = `/tienda?search=${textoBusqueda}&category=todos`;
+                    } else {
+                        window.location.href = `/${destinoActual}?search=${textoBusqueda}&category=todos`;
+                    }
+                };
+
+                input.addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Enter') ejecutarRedireccionIndex(); });
+                btnEjecutar?.addEventListener('click', ejecutarRedireccionIndex);
+            }
+
+            // ==========================================
+            // LÓGICA 2 Y 3: TIENDA (Redirect) O PÁGINAS (Filtro local)
+            // ==========================================
+            if (!esIndex) {
+                const urlParams = new URLSearchParams(window.location.search);
+                const searchParam = urlParams.get('search') || '';
+                const categoryParam = urlParams.get('category') || 'todos';
+
+                if (!redirectUrl) input.value = searchParam;
+
+                botonesFiltro.forEach(btn => {
+                    const cat = btn.getAttribute('data-cat') || 'todos';
+                    if (cat === categoryParam) {
+                        btn.className = 'btn-filtro bg-purple-600 text-white px-6 py-3 rounded-full text-sm font-semibold whitespace-nowrap transition shadow-lg shadow-purple-500/20';
+                    } else {
+                        btn.className = 'btn-filtro bg-gray-200 dark:bg-[#1a1a24] text-gray-700 dark:text-gray-300 px-6 py-3 rounded-full text-sm font-medium whitespace-nowrap transition hover:bg-gray-300 dark:hover:bg-[#252530]';
+                    }
+                });
+
+                const aplicarFiltroLocal = () => {
+                    const texto = input.value.toLowerCase().trim();
+                    let catActiva = 'todos';
+                    botonesFiltro.forEach(b => { if (b.classList.contains('bg-purple-600')) catActiva = b.getAttribute('data-cat') || 'todos'; });
+
+                    const tarjetas = document.querySelectorAll<HTMLElement>(targetSelector);
+                    tarjetas.forEach(tarjeta => {
+                        const tituloCard = tarjeta.getAttribute('data-title') || '';
+                        const categoriaCard = tarjeta.getAttribute('data-category') || '';
+                        const coincideTexto = tituloCard.includes(texto);
+                        const coincideCategoria = catActiva === 'todos' || categoriaCard === catActiva || categoriaCard.includes(catActiva);
+
+                        if (coincideTexto && coincideCategoria) {
+                            tarjeta.style.display = 'block';
+                            tarjeta.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'forwards' });
+                        } else {
+                            tarjeta.style.display = 'none';
+                        }
+                    });
+                };
+
+                input.addEventListener('keydown', (e: KeyboardEvent) => {
+                    if (e.key === 'Enter') {
+                        if (redirectUrl) window.location.href = `${redirectUrl}?search=${encodeURIComponent(input.value.trim())}&category=todos`;
+                        else aplicarFiltroLocal();
+                    }
+                });
+                
+                input.addEventListener('input', () => { if (!redirectUrl) aplicarFiltroLocal(); });
+
+                botonesFiltro.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const cat = btn.getAttribute('data-cat') || 'todos';
+                        if (redirectUrl) {
+                            window.location.href = `${redirectUrl}?search=${encodeURIComponent(input.value.trim())}&category=${cat}`;
+                        } else {
+                            botonesFiltro.forEach(b => b.className = 'btn-filtro bg-gray-200 dark:bg-[#1a1a24] text-gray-700 dark:text-gray-300 px-6 py-3 rounded-full text-sm font-medium whitespace-nowrap transition hover:bg-gray-300 dark:hover:bg-[#252530]');
+                            btn.className = 'btn-filtro bg-purple-600 text-white px-6 py-3 rounded-full text-sm font-semibold whitespace-nowrap transition shadow-lg shadow-purple-500/20';
+                            aplicarFiltroLocal();
+                        }
+                    });
+                });
+
+                if (!redirectUrl) setTimeout(aplicarFiltroLocal, 50);
+            }
+        });
+    };
+
+    document.addEventListener('DOMContentLoaded', setupBuscadores);
+</script>

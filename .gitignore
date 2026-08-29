@@ -1,0 +1,25 @@
+# build output
+dist/
+# dependencias
+node_modules/
+# cache
+.astro/
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+# archivos del SO
+.DS_Store
+# db local y claves
+prisma/dev.db
+prisma/dev.db-journal
+.env
+# archivos multimedia pesados (opcional si subes repo a GitHub)
+public/video/*.mp4
+public/video/*.mov
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm

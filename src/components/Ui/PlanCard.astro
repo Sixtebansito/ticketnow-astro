@@ -1,0 +1,61 @@
+---
+interface Props {
+  titulo: string;
+  precio: string;
+  periodo: string;
+  descripcion: string;
+  beneficios: string[];
+  esDestacado?: boolean;
+  esProductoUnico?: boolean; // Para identificar si es un pase de parking o tarjeta
+}
+
+const { titulo, precio, periodo, descripcion, beneficios, esDestacado = false, esProductoUnico = false } = Astro.props;
+
+// 1. CORRECCIÓN DE LA TARJETA DESTACADA: 
+// En modo claro: Fondo sutilmente morado que baja a blanco, borde fuerte y sombra morada difuminada.
+// En modo oscuro: Fondo oscuro con un ligero resplandor morado en la parte superior.
+const cardClasses = esDestacado 
+  ? "relative bg-gradient-to-b from-purple-50 to-white dark:from-purple-900/20 dark:to-[#12121a] border-2 border-purple-600 dark:border-purple-500 shadow-2xl shadow-purple-600/20 dark:shadow-purple-900/40 md:-translate-y-4" 
+  : "bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 shadow-md dark:shadow-none";
+
+const buttonClasses = esDestacado
+  ? "bg-purple-600 hover:bg-purple-700 text-white shadow-lg shadow-purple-600/30 dark:shadow-purple-500/20"
+  : "bg-gray-100 dark:bg-[#1a1a24] hover:bg-gray-200 dark:hover:bg-[#252530] text-gray-800 dark:text-white border border-gray-300 dark:border-white/10";
+---
+
+<div class={`rounded-3xl p-8 flex flex-col h-full transition-all duration-300 group ${cardClasses}`}>
+  
+  {/* 2. CORRECCIÓN DE LA ETIQUETA "RECOMENDADO" */}
+  {/* Cambiamos el texto a negro/café muy oscuro (yellow-950) para que contraste perfecto con el amarillo */}
+  {esDestacado && (
+    <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-linear-to-r from-yellow-400 to-amber-500 text-yellow-950 dark:text-black text-[10px] font-extrabold px-5 py-1.5 rounded-full uppercase tracking-widest shadow-md">
+      Recomendado
+    </div>
+  )}
+
+  <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">{titulo}</h3>
+  <p class="text-gray-600 dark:text-gray-400 text-sm mb-6 min-h-10">{descripcion}</p>
+  
+  <div class="mb-8">
+    <span class="text-4xl font-extrabold text-gray-900 dark:text-white">{precio}</span>
+    {periodo && <span class="text-gray-500 dark:text-gray-400 font-medium text-sm">/{periodo}</span>}
+  </div>
+
+  <ul class="space-y-4 mb-8 grow">
+    {beneficios.map((b) => (
+      <li class="flex items-start">
+        <svg class="w-5 h-5 mr-3 shrink-0 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span class="text-sm text-gray-700 dark:text-gray-300 font-medium leading-tight">{b}</span>
+      </li>
+    ))}
+  </ul>
+
+  <button class={`w-full py-4 rounded-xl font-bold transition shadow-sm btn-adquirir-app ${buttonClasses}`} 
+    data-plan={titulo} 
+    data-price={precio.replace('$', '')} 
+    data-type={esProductoUnico ? "mercancia" : "membresia"}>
+    {esProductoUnico ? "Añadir al Carrito" : "Adquirir Ahora"}
+  </button>
+</div>

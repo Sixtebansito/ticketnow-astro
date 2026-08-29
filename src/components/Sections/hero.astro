@@ -1,0 +1,81 @@
+---
+import videoFondo from '../../assets/video.gif';
+---
+<main class="pt-24 pb-20 transition-colors duration-300">    
+    <section class="relative h-[200vh] bg-gray-50 dark:bg-[#0a0a0e]" id="hero-container">
+        <div class="sticky top-0 flex flex-col items-center justify-center w-full h-screen overflow-hidden">
+            <div id="video-wrapper" class="relative z-0 flex items-center justify-center overflow-hidden transition-all ease-out" 
+                style="width: 100vw; height: 100vh; border-radius: 1px; will-change: width, height, border-radius;">
+                
+                <img src={videoFondo} alt="Fondo Animado" class="absolute inset-0 object-cover w-full h-full" />
+                
+                <div class="absolute inset-0 bg-black/40 mix-blend-multiply"></div>
+                <div class="absolute inset-0 bg-purple-900/30 mix-blend-overlay"></div>
+
+                <div id="video-inner-text" class="absolute inset-0 flex flex-col justify-center items-center text-center p-10 opacity-0 transition-opacity duration-700">
+                    <h2 class="z-10 w-full max-w-4xl mx-auto text-4xl md:text-5xl font-extrabold text-white mb-6 drop-shadow-lg tracking-tight">
+                        Tus Conciertos<br>En todo lugar.
+                    </h2>
+                    <a href="#suscripcion" class="inline-block z-10">
+                        <button class="px-8 py-3.5 text-sm font-bold text-white transition-colors duration-300 bg-purple-600 rounded-full shadow-xl hover:bg-purple-500 shadow-purple-600/30 whitespace-nowrap">
+                            Descargar APP
+                        </button>
+                    </a>
+                </div>
+            </div>
+
+            <div id="hero-main-text" class="absolute z-10 flex flex-col items-center justify-center w-full px-6 transition-all ease-out">
+                <h1 class="mb-8 text-6xl font-extrabold tracking-tight text-white md:text-8xl drop-shadow-2xl">TicketNow</h1>
+                <div class="flex flex-col justify-center w-full gap-4 sm:flex-row sm:w-auto">
+                    <a href="#exp-eventos"><button class="px-8 py-3 font-semibold text-white transition bg-purple-600 rounded-full shadow-lg hover:bg-purple-500 shadow-purple-600/20" >
+                        Explorar eventos
+                    </button></a>
+                    <a href="#como-funciona"><button class="px-8 py-3 font-semibold text-white transition bg-transparent border rounded-full border-white/20 hover:bg-white/10 backdrop-blur-md">
+                        ¿Cómo funciona?
+                    </button></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<script>
+    const initHeroAnimation = () => {
+        const videoWrapper = document.getElementById('video-wrapper');
+        const heroMainText = document.getElementById('hero-main-text');
+        const videoInnerText = document.getElementById('video-inner-text');
+        const heroContainer = document.getElementById('hero-container');
+
+        if (!videoWrapper || !heroContainer || !heroMainText || !videoInnerText) return;
+
+        window.addEventListener('scroll', () => {
+            const rect = heroContainer.getBoundingClientRect();
+            const scrollDistance = window.innerHeight; 
+            
+            let progress = Math.max(0, Math.min(Math.abs(rect.top) / scrollDistance, 1));
+            if (rect.top > 0) progress = 0;
+
+            heroMainText.style.opacity = String(1 - (progress * 2.5));
+            heroMainText.style.transform = `translateY(-${progress * 150}px) scale(${1 - progress * 0.1})`;
+            heroMainText.style.pointerEvents = progress > 0.3 ? 'none' : 'auto';
+
+            const startWidth = 100;
+            const endWidth = window.innerWidth > 1024 ? 70 : 100;
+            const currentWidth = startWidth - ((startWidth - endWidth) * progress);
+            const startHeight = 100;
+            const endHeight = window.innerWidth > 1024 ? 60 : 40;
+            const currentHeight = startHeight - ((startHeight - endHeight) * progress);
+            const currentRadius = progress * 32;
+
+            videoWrapper.style.width = `${currentWidth}vw`;
+            videoWrapper.style.height = `${currentHeight}vh`;
+            videoWrapper.style.borderRadius = `${currentRadius}px`;
+
+            let innerTextProgress = Math.max(0, (progress - 0.5) * 2);
+            videoInnerText.style.opacity = String(innerTextProgress);
+            videoInnerText.style.transform = `translateY(${(1 - innerTextProgress) * 20}px)`;
+        });
+    };
+    document.addEventListener('DOMContentLoaded', initHeroAnimation);
+</script>

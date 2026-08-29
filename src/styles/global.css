@@ -1,0 +1,6 @@
+/* Importación principal de Tailwind v4 */
+@import "tailwindcss";
+
+/* 🌙 Esta es la línea mágica para tu botón en Tailwind v4 */
+@variant dark (&:where(.dark, .dark *));
+

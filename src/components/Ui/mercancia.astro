@@ -1,0 +1,99 @@
+---
+import Header from '../Sections/header.astro';
+import Footer from '../Sections/footer.astro';
+import ProductoCard from '../Ui/ProductoCard.astro';
+
+const todosLosProductos = [
+  { categoria: "ropa", titulo: "Hoodie Oficial - Coldplay", precio: "$45.00", desc: "Buzo de algodón premium con capucha de la gira mundial.", tallas: ["M", "L"], col: ["#000"] },
+  { categoria: "accesorios", titulo: "Gorra TicketNow Snapback", precio: "$18.50", desc: "Protege tu estilo en cada concierto con visera plana.", tallas: ["Única"], col: ["#000", "#fff"] },
+  { categoria: "coleccionables", titulo: "Termo de Acero - Quito en Vivo", precio: "$22.00", desc: "Termo oficial de doble capa térmica de 500ml.", tallas: [], col: ["#7c3aed"] },
+  { categoria: "ropa", titulo: "T-Shirt Final Liga Pro 2026", precio: "$20.00", desc: "Camiseta conmemorativa del campeón oficial.", tallas: ["S", "M", "L"], col: ["#fff"] },
+  { categoria: "accesorios", titulo: "Pulsera Luminosa LED TN", precio: "$5.00", desc: "Pulsera rítmica audiorítmica para eventos masivos.", tallas: ["Ajustable"], col: ["#7c3aed", "#10b981"] },
+  { categoria: "coleccionables", titulo: "Poster Oficial Shakira Gira", precio: "$10.00", desc: "Poster holográfico edición limitada numerada.", tallas: [], col: [] }
+];
+---
+<Header />
+<main class="pt-32 pb-20 min-h-screen bg-gray-50 dark:bg-[#0a0a0e] transition-colors duration-300">
+    
+    <div class="px-6 mx-auto mb-12 max-w-7xl">
+        <h1 class="mb-2 text-4xl font-extrabold text-gray-900 dark:text-white">Tienda de Mercancía</h1>
+        <p class="text-sm text-gray-600 dark:text-gray-400">Adquiere tus productos preferidos con validación de stock inmediata.</p>
+        
+        <div class="flex flex-col items-center gap-4 mt-8 lg:flex-row">
+            <input type="text" id="main-search-mercancia" placeholder="Filtrar productos..." 
+                class="w-full bg-white dark:bg-[#12121a] border border-gray-300 dark:border-white/5 rounded-full py-3.5 px-6 text-gray-900 dark:text-white focus:outline-none focus:border-purple-500 max-w-xl">
+            <div id="main-filters-mercancia" class="flex w-full gap-2 overflow-x-auto lg:w-auto">
+                <button class="bg-purple-600 text-white px-5 py-2.5 rounded-full text-xs font-bold transition" data-cat="todos">Todos</button>
+                <button class="bg-gray-200 dark:bg-[#1a1a24] text-gray-700 dark:text-gray-300 px-5 py-2.5 rounded-full text-xs font-medium transition" data-cat="ropa">Ropa</button>
+                <button class="bg-gray-200 dark:bg-[#1a1a24] text-gray-700 dark:text-gray-300 px-5 py-2.5 rounded-full text-xs font-medium transition" data-cat="accesorios">Accesorios</button>
+                <button class="bg-gray-200 dark:bg-[#1a1a24] text-gray-700 dark:text-gray-300 px-5 py-2.5 rounded-full text-xs font-medium transition" data-cat="coleccionables">Coleccionables</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-8 px-6 mx-auto max-w-7xl md:grid-cols-2 lg:grid-cols-3">
+        {todosLosProductos.map((p) => (
+            <div class="product-item-wrapper" data-item-category={p.categoria} data-item-title={p.titulo.toLowerCase()}>
+                <ProductoCard categoria={p.categoria} titulo={p.titulo} precio={p.precio} descripcion={p.desc} tallas={p.tallas} colores={p.col} />
+            </div>
+        ))}
+    </div>
+</main>
+<Footer />
+
+<script>
+    const setupMercanciaFiltering = () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const searchParam = urlParams.get('search') || '';
+        const categoryParam = urlParams.get('category') || 'todos';
+
+        const mainSearch = document.getElementById('main-search-mercancia') as HTMLInputElement | null;
+        const filterButtons = document.querySelectorAll('#main-filters-mercancia button');
+        const wrappers = document.querySelectorAll<HTMLElement>('.product-item-wrapper');
+
+        if (mainSearch && searchParam) mainSearch.value = searchParam;
+
+        const performFilter = () => {
+            const text = mainSearch?.value.toLowerCase() || '';
+            let activeCat = 'todos';
+            filterButtons.forEach(btn => {
+                if (btn.classList.contains('bg-purple-600')) {
+                    activeCat = btn.getAttribute('data-cat') || 'todos';
+                }
+            });
+
+            wrappers.forEach(w => {
+                const title = w.getAttribute('data-item-title') || '';
+                const cardCat = w.getAttribute('data-item-category') || '';
+
+                const matchesText = title.includes(text);
+                const matchesCat = activeCat === 'todos' || activeCat === cardCat;
+
+                w.style.display = (matchesText && matchesCat) ? 'block' : 'none';
+            });
+        };
+
+        mainSearch?.addEventListener('input', performFilter);
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => b.className = 'bg-gray-200 dark:bg-[#1a1a24] text-gray-700 dark:text-gray-300 px-5 py-2.5 rounded-full text-xs font-medium transition');
+                btn.className = 'bg-purple-600 text-white px-5 py-2.5 rounded-full text-xs font-bold transition';
+                performFilter();
+            });
+        });
+
+        if (categoryParam !== 'todos') {
+            filterButtons.forEach(btn => {
+                if (btn.getAttribute('data-cat') === categoryParam) {
+                    filterButtons.forEach(b => b.className = 'bg-gray-200 dark:bg-[#1a1a24] text-gray-700 dark:text-gray-300 px-5 py-2.5 rounded-full text-xs font-medium transition');
+                    btn.className = 'bg-purple-600 text-white px-5 py-2.5 rounded-full text-xs font-bold transition';
+                }
+            });
+        }
+
+        performFilter();
+    };
+
+    document.addEventListener('DOMContentLoaded', setupMercanciaFiltering);
+</script>

@@ -1,0 +1,69 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AprobacionesManager from '../../components/Admin/AprobacionesManager.astro';
+import { prisma } from '../../lib/prisma';
+
+let mensaje = "";
+
+if (Astro.request.method === "POST") {
+    try {
+        const data = await Astro.request.formData();
+        const action = data.get("action")?.toString();
+        const tipo = data.get("tipo")?.toString();
+        const id = parseInt(data.get("id")?.toString() || "0");
+
+        if (tipo === "pedido") {
+            const estado = action === "approve" ? "Aprobado" : "Rechazado";
+            await prisma.pedido.update({
+                where: { id },
+                data: { estado }
+            });
+            mensaje = `Pedido ${id} ha sido ${estado.toLowerCase()}.`;
+        } else if (tipo === "vip") {
+            const estado = action === "approve" ? "Aprobado" : "Rechazado";
+            await prisma.solicitudVip.update({
+                where: { id },
+                data: { estado }
+            });
+            if (estado === "Aprobado") {
+                const solicitud = await prisma.solicitudVip.findUnique({ where: { id }});
+                if (solicitud) {
+                    await prisma.usuario.update({
+                        where: { id: solicitud.usuarioId },
+                        data: { esVip: true }
+                    });
+                }
+            }
+            mensaje = `Solicitud VIP ${id} ha sido ${estado.toLowerCase()}.`;
+        }
+    } catch (error) {
+        console.error(error);
+        mensaje = "Error al procesar la solicitud.";
+    }
+}
+
+// Fetch Pedidos Pendientes
+const pedidosPendientes = await prisma.pedido.findMany({
+    where: { estado: 'Pendiente' },
+    orderBy: { fecha: 'asc' },
+    include: {
+        usuario: true,
+        items: { include: { evento: true, mercancia: true } }
+    }
+});
+
+// Fetch Solicitudes VIP Pendientes
+const solicitudesVipPendientes = await prisma.solicitudVip.findMany({
+    where: { estado: 'Pendiente' },
+    orderBy: { fecha: 'asc' },
+    include: { usuario: true }
+});
+---
+
+<AdminLayout title="Aprobaciones - TicketNow">
+    <AprobacionesManager 
+        pedidosPendientes={pedidosPendientes} 
+        solicitudesVipPendientes={solicitudesVipPendientes} 
+        mensaje={mensaje} 
+    />
+</AdminLayout>

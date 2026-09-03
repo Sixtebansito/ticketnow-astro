@@ -1,6 +1,16 @@
 ---
+import { prisma } from '../../lib/prisma';
 const cookieId = Astro.cookies.get('userId')?.value;
-const isLogged = !!cookieId;
+let usuario = null;
+if (cookieId) {
+    try {
+        usuario = await prisma.usuario.findUnique({ where: { id: parseInt(cookieId) } });
+    } catch (e) {
+        console.error("Error fetching user in header:", e);
+    }
+}
+const isLogged = !!usuario;
+const isAdmin = usuario?.rol === 'admin';
 ---
 <header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-[#0a0a0e]/80 backdrop-blur-md border-b border-gray-200 dark:border-white/5 transition-colors duration-300">
     <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
@@ -13,7 +23,7 @@ const isLogged = !!cookieId;
             <a href="/eventos" class="hover:text-purple-600 dark:hover:text-white transition">Eventos</a>
             <a href="/tienda" class="hover:text-purple-600 dark:hover:text-white transition">Tienda</a>
             <a href="/noticias" class="hover:text-purple-600 dark:hover:text-white transition">Noticias</a>
-            <a href="/ticketapp" class="text-purple-600 dark:text-purple-400 font-bold">Ticket APP</a>
+            <a href="/precios-vip" class="text-purple-600 dark:text-purple-400 font-bold">Membresía VIP</a>
             <a href="/ayuda" class="hover:text-purple-600 dark:hover:text-white transition">Ayuda</a>
         </nav>
         
@@ -33,7 +43,10 @@ const isLogged = !!cookieId;
             </button>
 
             {isLogged ? (
-                <a href="/perfil" class="hidden md:block text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white transition">Mi Perfil</a>
+                <div class="hidden md:flex items-center gap-4">
+
+                    <a href="/perfil" class="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white transition">Mi Perfil</a>
+                </div>
             ) : (
                 <a href="/auth" class="hidden md:block text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-white transition">Ingresar</a>
             )}
@@ -46,7 +59,7 @@ const isLogged = !!cookieId;
         <a href="/eventos" class="hover:text-purple-600 dark:hover:text-purple-400 transition-colors py-2">Eventos</a>
         <a href="/tienda" class="hover:text-purple-600 dark:hover:text-purple-400 transition-colors py-2">Tienda</a>
         <a href="/noticias" class="hover:text-purple-600 dark:hover:text-purple-400 transition-colors py-2">Noticias</a>
-        <a href="/ticketapp" class="text-purple-600 dark:text-purple-400 py-2 w-full text-center">Ticket APP</a>
+        <a href="/precios-vip" class="text-purple-600 dark:text-purple-400 py-2 w-full text-center">Membresía VIP</a>
         <a href="/ayuda" class="hover:text-purple-600 dark:hover:text-purple-400 transition-colors py-2">Ayuda</a>
         
         <div class="w-full max-w-xs mt-4 mb-20 space-y-4">
@@ -57,9 +70,12 @@ const isLogged = !!cookieId;
                 <span class="hidden dark:block">Modo Claro</span>
             </button>
             {isLogged ? (
-                <a href="/perfil" class="block w-full text-center bg-purple-600 hover:bg-purple-700 text-white py-4 rounded-full text-sm font-bold shadow-lg shadow-purple-600/20 transition-colors">
-                    Mi Perfil
-                </a>
+                <>
+
+                    <a href="/perfil" class="block w-full text-center bg-purple-600 hover:bg-purple-700 text-white py-4 rounded-full text-sm font-bold shadow-lg shadow-purple-600/20 transition-colors">
+                        Mi Perfil
+                    </a>
+                </>
             ) : (
                 <a href="/auth" class="block w-full text-center bg-purple-600 hover:bg-purple-700 text-white py-4 rounded-full text-sm font-bold shadow-lg shadow-purple-600/20 transition-colors">
                     Iniciar Sesión
@@ -190,5 +206,5 @@ const isLogged = !!cookieId;
             }, 4000);
         }) as EventListener);
     };
-    document.addEventListener('DOMContentLoaded', initHeader);
+    initHeader();
 </script>

@@ -1,87 +1,70 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import Header from '../../components/Sections/header.astro';
-import Footer from '../../components/Sections/footer.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
 import { prisma } from '../../lib/prisma';
-
-const userToken = Astro.cookies.get('userId')?.value;
-let usuario = null;
-
-if (userToken) {
-    usuario = await prisma.usuario.findUnique({ where: { id: parseInt(userToken) } });
-}
-
-if (!usuario || usuario.rol !== 'admin') return Astro.redirect('/');
 
 const pedidos = await prisma.pedido.findMany({
     orderBy: { fecha: 'desc' },
     include: {
         usuario: true,
-        items: { include: { evento: true } }
+        items: {
+            include: { evento: true, mercancia: true }
+        }
     },
     take: 50
 });
 
 const usuarios = await prisma.usuario.findMany({
-    orderBy: { fechaRegistro: 'desc' },
     take: 50
 });
 ---
 
-<Layout>
-    <Header />
-    <main class="pt-32 pb-20 min-h-screen bg-gray-50 dark:bg-[#0a0a0e] transition-colors duration-300">
-        <section class="max-w-7xl mx-auto px-6">
-            <div class="flex justify-between items-center mb-8 flex-wrap gap-4">
-                <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white">Auditoría General</h1>
-                <a href="/perfil" class="px-4 py-2 bg-purple-100 text-purple-700 dark:bg-purple-600/20 dark:text-purple-400 font-bold rounded-xl transition hover:bg-purple-200 dark:hover:bg-purple-600/40">&larr; Volver al Perfil</a>
-            </div>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <!-- Pedidos Recientes -->
-                <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 rounded-3xl p-8">
-                    <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">Últimos Pedidos</h2>
-                    <div class="space-y-4">
-                        {pedidos.length === 0 && <p class="text-gray-500 text-sm">No hay pedidos registrados.</p>}
-                        {pedidos.map(p => (
-                            <div class="p-4 bg-gray-50 dark:bg-white/5 rounded-xl text-sm">
-                                <div class="flex justify-between mb-2">
-                                    <span class="font-bold text-gray-900 dark:text-white">Pedido #{p.id}</span>
-                                    <span class="text-purple-600 font-bold">${p.total.toFixed(2)}</span>
-                                </div>
-                                <p class="text-gray-600 dark:text-gray-400">Usuario: {p.usuario.username} ({p.usuario.email})</p>
-                                <p class="text-gray-500 text-xs mt-1">{new Date(p.fecha).toLocaleString()}</p>
-                                <div class="mt-2 pl-4 border-l-2 border-purple-500">
-                                    {p.items.map(i => (
-                                        <p class="text-xs text-gray-500">{i.cantidad}x {i.evento.titulo}</p>
-                                    ))}
-                                </div>
-                            </div>
-                        ))}
+<AdminLayout title="Auditoría General - TicketNow">
+    <div class="flex justify-between items-center mb-8 flex-wrap gap-4">
+        <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white">Auditoría General</h1>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Pedidos Recientes -->
+        <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 rounded-3xl p-8">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">Últimos Pedidos</h2>
+            <div class="space-y-4">
+                {pedidos.length === 0 && <p class="text-gray-500 text-sm">No hay pedidos registrados.</p>}
+                {pedidos.map(p => (
+                    <div class="p-4 bg-gray-50 dark:bg-white/5 rounded-xl text-sm">
+                        <div class="flex justify-between mb-2">
+                            <span class="font-bold text-gray-900 dark:text-white">Pedido #{p.id}</span>
+                            <span class="text-purple-600 font-bold">${p.total.toFixed(2)}</span>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-400">Usuario: {p.usuario.username} ({p.usuario.email})</p>
+                        <p class="text-gray-500 text-xs mt-1">{new Date(p.fecha).toLocaleString()}</p>
+                        <div class="mt-2 pl-4 border-l-2 border-purple-500">
+                            {p.items.map(i => (
+                                <p class="text-xs text-gray-500">{i.cantidad}x {i.evento?.titulo || i.mercancia?.titulo || 'Item desconocido'}</p>
+                            ))}
+                        </div>
                     </div>
-                </div>
+                ))}
+            </div>
+        </div>
 
-                <!-- Usuarios Recientes -->
-                <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 rounded-3xl p-8">
-                    <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">Usuarios Registrados</h2>
-                    <div class="space-y-4">
-                        {usuarios.length === 0 && <p class="text-gray-500 text-sm">No hay usuarios registrados.</p>}
-                        {usuarios.map(u => (
-                            <div class="p-4 bg-gray-50 dark:bg-white/5 rounded-xl text-sm flex justify-between items-center">
-                                <div>
-                                    <span class="font-bold text-gray-900 dark:text-white block">{u.username}</span>
-                                    <span class="text-gray-600 dark:text-gray-400 text-xs">{u.email}</span>
-                                </div>
-                                <div class="text-right">
-                                    <span class="inline-block px-2 py-1 bg-purple-100 text-purple-700 dark:bg-purple-600/20 dark:text-purple-400 text-[10px] font-bold rounded uppercase mb-1">{u.rol}</span>
-                                    <p class="text-gray-500 text-[10px]">VIP: {u.esVip ? 'Sí' : 'No'}</p>
-                                </div>
-                            </div>
-                        ))}
+        <!-- Usuarios Recientes -->
+        <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 rounded-3xl p-8">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">Usuarios Registrados</h2>
+            <div class="space-y-4">
+                {usuarios.length === 0 && <p class="text-gray-500 text-sm">No hay usuarios registrados.</p>}
+                {usuarios.map(u => (
+                    <div class="p-4 bg-gray-50 dark:bg-white/5 rounded-xl text-sm flex justify-between items-center">
+                        <div>
+                            <span class="font-bold text-gray-900 dark:text-white block">{u.username}</span>
+                            <span class="text-gray-600 dark:text-gray-400 text-xs">{u.email}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="inline-block px-2 py-1 bg-purple-100 text-purple-700 dark:bg-purple-600/20 dark:text-purple-400 text-[10px] font-bold rounded uppercase mb-1">{u.rol}</span>
+                            <p class="text-gray-500 text-[10px]">VIP: {u.esVip ? 'Sí' : 'No'}</p>
+                        </div>
                     </div>
-                </div>
+                ))}
             </div>
-        </section>
-    </main>
-    <Footer />
-</Layout>
+        </div>
+    </div>
+</AdminLayout>

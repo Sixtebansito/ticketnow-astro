@@ -1,14 +1,7 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import Header from '../../components/Sections/header.astro';
-import Footer from '../../components/Sections/footer.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import NoticiasManager from '../../components/Admin/NoticiasManager.astro';
 import { prisma } from '../../lib/prisma';
-
-// Check auth and role
-const cookieId = Astro.cookies.get('userId')?.value;
-if (!cookieId) return Astro.redirect('/auth');
-const usuario = await prisma.usuario.findUnique({ where: { id: parseInt(cookieId) } });
-if (!usuario || usuario.rol !== 'admin') return Astro.redirect('/');
 
 let mensaje = "";
 
@@ -26,6 +19,18 @@ if (Astro.request.method === "POST") {
                 data: { titulo, contenido, imagenUrl, activo: true }
             });
             mensaje = "Noticia creada exitosamente.";
+        } else if (action === "edit") {
+            const id = parseInt(data.get("id")?.toString() || "0");
+            const titulo = data.get("titulo")?.toString() || "";
+            const contenido = data.get("contenido")?.toString() || "";
+            const imagenUrl = data.get("imagenUrl")?.toString() || "";
+
+            await prisma.noticia.update({
+                where: { id },
+                data: { titulo, contenido, imagenUrl }
+            });
+            
+            mensaje = "Noticia actualizada exitosamente.";
         } else if (action === "toggle") {
             const id = parseInt(data.get("id")?.toString() || "0");
             const activo = data.get("activo") === "true";
@@ -53,85 +58,6 @@ const noticias = await prisma.noticia.findMany({
 });
 ---
 
-<Layout>
-    <Header />
-    <main class="pt-32 pb-20 min-h-screen bg-gray-50 dark:bg-[#0a0a0e]">
-        <div class="px-6 mx-auto max-w-7xl">
-            <div class="flex justify-between items-center mb-8 flex-wrap gap-4">
-                <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white">Administración de Noticias</h1>
-                <a href="/perfil" class="px-4 py-2 bg-purple-100 text-purple-700 dark:bg-purple-600/20 dark:text-purple-400 font-bold rounded-xl transition hover:bg-purple-200 dark:hover:bg-purple-600/40">&larr; Volver al Perfil</a>
-            </div>
-            
-            {mensaje && (
-                <div class="p-4 mb-8 text-sm text-green-800 bg-green-100 rounded-lg dark:bg-green-900/30 dark:text-green-400">
-                    {mensaje}
-                </div>
-            )}
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-                <!-- Formulario Crear Noticia -->
-                <div class="bg-white dark:bg-[#12121a] p-8 rounded-2xl shadow-sm border border-gray-200 dark:border-white/5">
-                    <h2 class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Crear Nueva Noticia</h2>
-                    <form method="POST" class="space-y-4">
-                        <input type="hidden" name="action" value="create" />
-                        <div>
-                            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Título</label>
-                            <input type="text" name="titulo" required class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0" />
-                        </div>
-                        <div>
-                            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Contenido</label>
-                            <textarea name="contenido" rows="5" required class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0"></textarea>
-                        </div>
-                        <div>
-                            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">URL de Imagen (Opcional)</label>
-                            <input type="url" name="imagenUrl" class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0" />
-                        </div>
-                        <button type="submit" class="w-full px-4 py-3 font-bold text-white transition bg-purple-600 rounded-lg hover:bg-purple-700">Publicar Noticia</button>
-                    </form>
-                </div>
-
-                <!-- Lista de Noticias -->
-                <div>
-                    <h2 class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Noticias Publicadas</h2>
-                    <div class="space-y-4">
-                        {noticias.map(noticia => (
-                            <div class="flex flex-col p-4 bg-white dark:bg-[#12121a] rounded-xl border border-gray-200 dark:border-white/5">
-                                <div class="flex justify-between items-start mb-2">
-                                    <h3 class="font-bold text-gray-900 dark:text-white">{noticia.titulo}</h3>
-                                    <div class="flex gap-2 ml-4">
-                                        <form method="POST">
-                                            <input type="hidden" name="action" value="toggle" />
-                                            <input type="hidden" name="id" value={noticia.id.toString()} />
-                                            <input type="hidden" name="activo" value={noticia.activo ? "true" : "false"} />
-                                            <button type="submit" class={`px-3 py-1 text-xs font-medium text-white rounded-md transition ${noticia.activo ? 'bg-orange-500 hover:bg-orange-600' : 'bg-green-500 hover:bg-green-600'}`}>
-                                                {noticia.activo ? 'Desactivar' : 'Activar'}
-                                            </button>
-                                        </form>
-                                        <form method="POST">
-                                            <input type="hidden" name="action" value="delete" />
-                                            <input type="hidden" name="id" value={noticia.id.toString()} />
-                                            <button type="submit" class="px-3 py-1 text-xs font-medium text-white bg-red-500 rounded-md hover:bg-red-600 transition" onclick="return confirm('¿Estás seguro de eliminar esta noticia?');">
-                                                Eliminar
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
-                                <div class="mb-2">
-                                    <span class={`inline-block mr-2 text-xs px-2 py-1 rounded-full ${noticia.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                                        {noticia.activo ? 'Activo' : 'Inactivo'}
-                                    </span>
-                                    <span class="text-sm text-gray-500 dark:text-gray-400">{noticia.fechaPub.toLocaleDateString()}</span>
-                                </div>
-                                <p class="text-sm text-gray-700 dark:text-gray-300 line-clamp-3">{noticia.contenido}</p>
-                            </div>
-                        ))}
-                        {noticias.length === 0 && (
-                            <p class="text-gray-500 dark:text-gray-400">No hay noticias publicadas.</p>
-                        )}
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
-    <Footer />
-</Layout>
+<AdminLayout title="Administración de Noticias - TicketNow">
+    <NoticiasManager noticias={noticias} mensaje={mensaje} />
+</AdminLayout>

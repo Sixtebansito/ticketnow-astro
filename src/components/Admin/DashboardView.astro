@@ -1,0 +1,36 @@
+---
+const { usuariosCount, totalVentas, pedidosPendientes, solicitudesVip, quickLinks } = Astro.props;
+---
+<div class="mb-8">
+    <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white">Panel de Administración</h1>
+</div>
+
+<!-- Stats Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="p-6 bg-white border border-gray-200 shadow-sm dark:bg-[#12121a] dark:border-white/5 rounded-2xl">
+        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Usuarios</h3>
+        <p class="mt-2 text-3xl font-extrabold text-gray-900 dark:text-white">{usuariosCount}</p>
+    </div>
+    <div class="p-6 bg-white border border-gray-200 shadow-sm dark:bg-[#12121a] dark:border-white/5 rounded-2xl">
+        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Ventas Totales</h3>
+        <p class="mt-2 text-3xl font-extrabold text-gray-900 dark:text-white">${totalVentas.toFixed(2)}</p>
+    </div>
+    <div class="p-6 bg-white border border-gray-200 shadow-sm dark:bg-[#12121a] dark:border-white/5 rounded-2xl">
+        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Pedidos Pendientes</h3>
+        <p class="mt-2 text-3xl font-extrabold text-gray-900 dark:text-white">{pedidosPendientes}</p>
+    </div>
+    <div class="p-6 bg-white border border-gray-200 shadow-sm dark:bg-[#12121a] dark:border-white/5 rounded-2xl">
+        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Solicitudes VIP</h3>
+        <p class="mt-2 text-3xl font-extrabold text-gray-900 dark:text-white">{solicitudesVip}</p>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {quickLinks.map(link => (
+        <a href={link.href} class={`p-6 transition border shadow-sm rounded-2xl hover:border-purple-500 ${link.bgColor} ${link.borderColor}`}>
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white">{link.label}</h3>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{link.desc}</p>
+        </a>
+    ))}
+</div>

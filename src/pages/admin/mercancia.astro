@@ -1,13 +1,7 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import Header from '../../components/Sections/header.astro';
-import Footer from '../../components/Sections/footer.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import MercanciaManager from '../../components/Admin/MercanciaManager.astro';
 import { prisma } from '../../lib/prisma';
-
-const cookieId = Astro.cookies.get('userId')?.value;
-if (!cookieId) return Astro.redirect('/auth');
-const usuario = await prisma.usuario.findUnique({ where: { id: parseInt(cookieId) } });
-if (!usuario || usuario.rol !== 'admin') return Astro.redirect('/');
 
 let mensaje = "";
 
@@ -25,10 +19,36 @@ if (Astro.request.method === "POST") {
             const colores = data.get("colores")?.toString() || null;
             const imagenUrl = data.get("imagenUrl")?.toString() || "";
 
-            await prisma.mercancia.create({
-                data: { titulo, descripcion, precio, categoria, tallas, colores, imagenUrl, activo: true }
+            const mercanciaItem = await prisma.mercancia.create({
+                data: { titulo, descripcion, precio, categoria, colores, imagenUrl, activo: true }
             });
+            
+            // Create InventarioMercancia records for each talla
+            if (tallas) {
+                const tallasArr = tallas.split(',').map((t: string) => t.trim()).filter(Boolean);
+                for (const talla of tallasArr) {
+                    await prisma.inventarioMercancia.create({
+                        data: { mercancia_id: mercanciaItem.id, talla, stock: 10 }
+                    });
+                }
+            }
             mensaje = "Mercancía creada exitosamente.";
+        } else if (action === "edit") {
+            const id = parseInt(data.get("id")?.toString() || "0");
+            const titulo = data.get("titulo")?.toString() || "";
+            const descripcion = data.get("descripcion")?.toString() || "";
+            const precio = parseFloat(data.get("precio")?.toString() || "0");
+            const categoria = data.get("categoria")?.toString() || "";
+            const colores = data.get("colores")?.toString() || null;
+            const imagenUrl = data.get("imagenUrl")?.toString() || "";
+
+            await prisma.mercancia.update({
+                where: { id },
+                data: { titulo, descripcion, precio, categoria, colores, imagenUrl }
+            });
+            // Update tallas isn't as trivial, but for simple edit we can skip or replace.
+            
+            mensaje = "Mercancía actualizada exitosamente.";
         } else if (action === "toggle") {
             const id = parseInt(data.get("id")?.toString() || "0");
             const activo = data.get("activo") === "true";
@@ -50,95 +70,6 @@ const mercancias = await prisma.mercancia.findMany({
 });
 ---
 
-<Layout>
-    <Header />
-    <main class="pt-32 pb-20 min-h-screen bg-gray-50 dark:bg-[#0a0a0e]">
-        <div class="px-6 mx-auto max-w-7xl">
-            <div class="flex justify-between items-center mb-8 flex-wrap gap-4">
-                <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white">Inventario de Mercancía</h1>
-                <a href="/perfil" class="px-4 py-2 bg-purple-100 text-purple-700 dark:bg-purple-600/20 dark:text-purple-400 font-bold rounded-xl transition hover:bg-purple-200 dark:hover:bg-purple-600/40">&larr; Volver al Perfil</a>
-            </div>
-            
-            {mensaje && (
-                <div class="p-4 mb-8 text-sm text-green-800 bg-green-100 rounded-lg dark:bg-green-900/30 dark:text-green-400">
-                    {mensaje}
-                </div>
-            )}
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-                <!-- Formulario -->
-                <div class="bg-white dark:bg-[#12121a] p-8 rounded-2xl shadow-sm border border-gray-200 dark:border-white/5">
-                    <h2 class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Añadir Mercancía</h2>
-                    <form method="POST" class="space-y-4">
-                        <input type="hidden" name="action" value="create" />
-                        <div>
-                            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Título</label>
-                            <input type="text" name="titulo" required class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0" />
-                        </div>
-                        <div>
-                            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Descripción</label>
-                            <textarea name="descripcion" required class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0"></textarea>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Categoría</label>
-                                <select name="categoria" class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0">
-                                    <option value="Ropa">Ropa</option>
-                                    <option value="Accesorios">Accesorios</option>
-                                    <option value="Coleccionables">Coleccionables</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Precio ($)</label>
-                                <input type="number" step="0.01" name="precio" required class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0" />
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Tallas (Separadas por coma ej. S,M,L)</label>
-                            <input type="text" name="tallas" class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0" />
-                        </div>
-                        <div>
-                            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Colores (Hex separados por coma ej. #000,#fff)</label>
-                            <input type="text" name="colores" class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0" />
-                        </div>
-                        <div>
-                            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">URL de Imagen (Opcional)</label>
-                            <input type="url" name="imagenUrl" class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0" />
-                        </div>
-                        <button type="submit" class="w-full px-4 py-3 font-bold text-white transition bg-purple-600 rounded-lg hover:bg-purple-700">Guardar</button>
-                    </form>
-                </div>
-
-                <!-- Lista -->
-                <div>
-                    <h2 class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Mercancía Registrada</h2>
-                    <div class="space-y-4">
-                        {mercancias.map(item => (
-                            <div class="flex items-center justify-between p-4 bg-white dark:bg-[#12121a] rounded-xl border border-gray-200 dark:border-white/5">
-                                <div>
-                                    <h3 class="font-bold text-gray-900 dark:text-white">{item.titulo}</h3>
-                                    <p class="text-sm text-gray-500 dark:text-gray-400">{item.categoria} - ${item.precio.toFixed(2)}</p>
-                                    <span class={`inline-block mt-1 text-xs px-2 py-1 rounded-full ${item.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                                        {item.activo ? 'Activo' : 'Inactivo'}
-                                    </span>
-                                </div>
-                                <form method="POST">
-                                    <input type="hidden" name="action" value="toggle" />
-                                    <input type="hidden" name="id" value={item.id.toString()} />
-                                    <input type="hidden" name="activo" value={item.activo ? "true" : "false"} />
-                                    <button type="submit" class={`px-4 py-2 text-sm font-medium text-white rounded-lg transition ${item.activo ? 'bg-red-500 hover:bg-red-600' : 'bg-green-500 hover:bg-green-600'}`}>
-                                        {item.activo ? 'Desactivar' : 'Activar'}
-                                    </button>
-                                </form>
-                            </div>
-                        ))}
-                        {mercancias.length === 0 && (
-                            <p class="text-gray-500 dark:text-gray-400">No hay mercancía registrada.</p>
-                        )}
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
-    <Footer />
-</Layout>
+<AdminLayout title="Inventario de Mercancía - TicketNow">
+    <MercanciaManager mercancias={mercancias} mensaje={mensaje} />
+</AdminLayout>

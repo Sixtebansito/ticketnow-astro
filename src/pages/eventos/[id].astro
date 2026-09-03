@@ -1,15 +1,10 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import Header from '../../components/Sections/header.astro';
-import Footer from '../../components/Sections/footer.astro';
+import Header from '../../components/header/header.astro';
+import Footer from '../../components/footer/footer.astro';
 import { prisma } from '../../lib/prisma';
 
-export async function getStaticPaths() {
-    const eventos = await prisma.evento.findMany();
-    return eventos.map((evento) => ({
-        params: { id: evento.id.toString() },
-    }));
-}
+
 
 const { id } = Astro.params;
 
@@ -17,7 +12,7 @@ let evento = null;
 if (id) {
     evento = await prisma.evento.findUnique({
         where: { id: parseInt(id) },
-        include: { tiposEntrada: true }
+        include: { TipoBoleto: true }
     });
 }
 
@@ -26,9 +21,9 @@ if (!evento) {
 }
 
 // Prepare data for the frontend
-const minPrice = evento.tiposEntrada.length > 0 
-    ? Math.min(...evento.tiposEntrada.map(t => t.precio)) 
-    : evento.precio;
+const minPrice = (evento.TipoBoleto && evento.TipoBoleto.length > 0)
+    ? Math.min(...evento.TipoBoleto.map((t: any) => t.precio)) 
+    : 0;
 ---
 
 <Layout>
@@ -83,22 +78,26 @@ const minPrice = evento.tiposEntrada.length > 0
                         </p>
                     </div>
 
-                    <div class="bg-gray-100 dark:bg-white/5 p-6 rounded-2xl flex flex-col gap-4 mb-8 shadow-inner">
-                        <label class="text-gray-500 dark:text-gray-400 font-medium">Selecciona el tipo de entrada:</label>
-                        <select id="tipoEntradaSelect" class="w-full bg-white dark:bg-[#12121a] border border-gray-300 dark:border-white/10 text-gray-900 dark:text-white rounded-xl p-3 outline-none focus:border-purple-500 transition-colors cursor-pointer">
-                            {evento.tiposEntrada.length > 0 ? evento.tiposEntrada.map(tipo => (
-                                <option value={tipo.id} data-precio={tipo.precio} data-nombre={tipo.nombre}>
-                                    {tipo.nombre} - ${tipo.precio.toFixed(2)}
-                                </option>
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">Selecciona tu entrada</h3>
+                        <div class="space-y-3">
+                            {(evento.TipoBoleto && evento.TipoBoleto.length > 0) ? evento.TipoBoleto.map((tipo: any, index: number) => (
+                                <label class="flex items-center justify-between p-4 border rounded-xl cursor-pointer hover:border-purple-500 transition-colors bg-white dark:bg-[#1a1a24] border-gray-200 dark:border-white/10 has-[:checked]:border-purple-600 has-[:checked]:bg-purple-50 dark:has-[:checked]:bg-purple-900/20">
+                                    <div class="flex items-center gap-3">
+                                        <input type="radio" name="tipoBoleto" value={tipo.id} data-precio={tipo.precio} data-nombre={tipo.nombre} class="w-5 h-5 text-purple-600 border-gray-300 focus:ring-purple-600 dark:bg-[#12121a] dark:border-white/20" checked={index === 0} />
+                                        <span class="font-bold text-gray-900 dark:text-white">{tipo.nombre}</span>
+                                    </div>
+                                    <span class="text-xl font-black text-purple-600 dark:text-purple-400">${tipo.precio.toFixed(2)}</span>
+                                </label>
                             )) : (
-                                <option value="general" data-precio={evento.precio} data-nombre="General">
-                                    General - ${evento.precio.toFixed(2)}
-                                </option>
+                                <label class="flex items-center justify-between p-4 border rounded-xl cursor-pointer hover:border-purple-500 transition-colors bg-white dark:bg-[#1a1a24] border-gray-200 dark:border-white/10 has-[:checked]:border-purple-600 has-[:checked]:bg-purple-50 dark:has-[:checked]:bg-purple-900/20">
+                                    <div class="flex items-center gap-3">
+                                        <input type="radio" name="tipoBoleto" value="general" data-precio="0" data-nombre="General" class="w-5 h-5 text-purple-600 border-gray-300 focus:ring-purple-600 dark:bg-[#12121a] dark:border-white/20" checked />
+                                        <span class="font-bold text-gray-900 dark:text-white">General</span>
+                                    </div>
+                                    <span class="text-xl font-black text-purple-600 dark:text-purple-400">$0.00</span>
+                                </label>
                             )}
-                        </select>
-                        <div class="flex items-center justify-between mt-2">
-                            <span class="text-gray-500 dark:text-gray-400 font-medium">Total:</span>
-                            <span id="precioTotal" class="text-4xl font-black text-purple-600 dark:text-purple-400">${minPrice.toFixed(2)}</span>
                         </div>
                     </div>
 
@@ -117,27 +116,16 @@ const minPrice = evento.tiposEntrada.length > 0
 <script>
     const setupDetalleEvento = () => {
         const btnAdd = document.querySelector('.btn-comprar-evento') as HTMLButtonElement | null;
-        const select = document.getElementById('tipoEntradaSelect') as HTMLSelectElement | null;
-        const precioTotalDisplay = document.getElementById('precioTotal');
-        
-        if (select && precioTotalDisplay) {
-            select.addEventListener('change', (e) => {
-                const target = e.target as HTMLSelectElement;
-                const option = target.options[target.selectedIndex];
-                const precio = option.getAttribute('data-precio');
-                if (precio) {
-                    precioTotalDisplay.textContent = `$${parseFloat(precio).toFixed(2)}`;
-                }
-            });
-            // Initial trigger to update price if necessary
-        }
         
         btnAdd?.addEventListener('click', (e) => {
             const btn = e.target as HTMLButtonElement;
             const originalHtml = btn.innerHTML;
 
-            const selectedOption = select?.options[select.selectedIndex];
-            if (!selectedOption) return;
+            const selectedOption = document.querySelector('input[name="tipoBoleto"]:checked') as HTMLInputElement;
+            if (!selectedOption) {
+                alert('Por favor, selecciona un tipo de entrada.');
+                return;
+            }
 
             const precio = parseFloat(selectedOption.getAttribute('data-precio') || '0');
             const tipoNombre = selectedOption.getAttribute('data-nombre') || 'General';
@@ -197,5 +185,7 @@ const minPrice = evento.tiposEntrada.length > 0
     };
 
     document.addEventListener('astro:page-load', setupDetalleEvento);
-    document.addEventListener('DOMContentLoaded', setupDetalleEvento);
+    if (document.readyState === 'complete') {
+        setupDetalleEvento();
+    }
 </script>

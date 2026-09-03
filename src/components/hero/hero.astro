@@ -1,38 +1,41 @@
 ---
-import videoFondo from '../../assets/video.gif';
+const { landing_gif } = Astro.props;
 ---
-<main class="pt-24 pb-20 transition-colors duration-300">    
+<main class="pt-24 transition-colors duration-300">    
     <section class="relative h-[200vh] bg-gray-50 dark:bg-[#0a0a0e]" id="hero-container">
         <div class="sticky top-0 flex flex-col items-center justify-center w-full h-screen overflow-hidden">
             <div id="video-wrapper" class="relative z-0 flex items-center justify-center overflow-hidden transition-all ease-out" 
                 style="width: 100vw; height: 100vh; border-radius: 1px; will-change: width, height, border-radius;">
-                
-                <img src={videoFondo} alt="Fondo Animado" class="absolute inset-0 object-cover w-full h-full" />
+                <img src={landing_gif} alt="Fondo Animado" class="absolute inset-0 object-cover w-full h-full" />
                 
                 <div class="absolute inset-0 bg-black/40 mix-blend-multiply"></div>
                 <div class="absolute inset-0 bg-purple-900/30 mix-blend-overlay"></div>
 
                 <div id="video-inner-text" class="absolute inset-0 flex flex-col justify-center items-center text-center p-10 opacity-0 transition-opacity duration-700">
                     <h2 class="z-10 w-full max-w-4xl mx-auto text-4xl md:text-5xl font-extrabold text-white mb-6 drop-shadow-lg tracking-tight">
-                        Tus Conciertos<br>En todo lugar.
+                        Tus Eventos<br>En todo lugar.
                     </h2>
-                    <a href="#suscripcion" class="inline-block z-10">
-                        <button class="px-8 py-3.5 text-sm font-bold text-white transition-colors duration-300 bg-purple-600 rounded-full shadow-xl hover:bg-purple-500 shadow-purple-600/30 whitespace-nowrap">
+                    <div class="inline-block z-10">
+                        <button class="btn-abrir-descargar px-8 py-3.5 text-sm font-bold text-white transition-colors duration-300 bg-purple-600 rounded-full shadow-xl hover:bg-purple-500 shadow-purple-600/30 whitespace-nowrap">
                             Descargar APP
                         </button>
-                    </a>
+                    </div>
                 </div>
             </div>
 
             <div id="hero-main-text" class="absolute z-10 flex flex-col items-center justify-center w-full px-6 transition-all ease-out">
                 <h1 class="mb-8 text-6xl font-extrabold tracking-tight text-white md:text-8xl drop-shadow-2xl">TicketNow</h1>
-                <div class="flex flex-col justify-center w-full gap-4 sm:flex-row sm:w-auto">
-                    <a href="#exp-eventos"><button class="px-8 py-3 font-semibold text-white transition bg-purple-600 rounded-full shadow-lg hover:bg-purple-500 shadow-purple-600/20" >
-                        Explorar eventos
-                    </button></a>
-                    <a href="#como-funciona"><button class="px-8 py-3 font-semibold text-white transition bg-transparent border rounded-full border-white/20 hover:bg-white/10 backdrop-blur-md">
-                        ¿Cómo funciona?
-                    </button></a>
+                <div class="flex flex-row items-stretch justify-center w-full max-w-md gap-2 px-2 mx-auto">
+                    <a href="#exp-eventos" class="flex-1 flex">
+                        <button class="w-full flex-1 flex items-center justify-center px-2 sm:px-8 py-3 text-[10px] sm:text-base font-semibold text-white transition bg-purple-600 rounded-full shadow-lg hover:bg-purple-500 shadow-purple-600/20 whitespace-nowrap">
+                            Explorar eventos
+                        </button>
+                    </a>
+                    <a href="#como-funciona" class="flex-1 flex">
+                        <button class="w-full flex-1 flex items-center justify-center px-2 sm:px-8 py-3 text-[10px] sm:text-base font-semibold text-white transition bg-transparent border rounded-full border-white/20 hover:bg-white/10 backdrop-blur-md whitespace-nowrap">
+                            ¿Cómo funciona?
+                        </button>
+                    </a>
                 </div>
             </div>
         </div>
@@ -77,5 +80,5 @@ import videoFondo from '../../assets/video.gif';
             videoInnerText.style.transform = `translateY(${(1 - innerTextProgress) * 20}px)`;
         });
     };
-    document.addEventListener('DOMContentLoaded', initHeroAnimation);
+    initHeroAnimation();
 </script>

@@ -1,9 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Header from '../components/Sections/header.astro';
-import Footer from '../components/Sections/footer.astro';
-import Busqueda from '../components/Sections/busqueda.astro';
-import EventoCard from '../components/Ui/EventoCard.astro';
+import Header from '../components/header/header.astro';
+import Footer from '../components/footer/footer.astro';
+import Busqueda from '../components/busqueda/busqueda.astro';
+import EventoCard from '../components/EventoCard/EventoCard.astro';
 
 import { prisma } from '../lib/prisma';
 
@@ -11,24 +11,26 @@ import { prisma } from '../lib/prisma';
 const eventosDB = await prisma.evento.findMany({
     where: { activo: true },
     orderBy: { fecha: 'asc' },
-    include: { tiposEntrada: true }
+    include: { TipoBoleto: true }
 });
 
 // Mapeamos los datos de la base de datos al formato del frontend
 const todosLosEventos = eventosDB.map(evento => {
-    let minPrice = evento.precio;
-    if (evento.tiposEntrada && evento.tiposEntrada.length > 0) {
-        minPrice = Math.min(...evento.tiposEntrada.map(t => t.precio));
+    let minPrice = 0;
+    if (evento.TipoBoleto && evento.TipoBoleto.length > 0) {
+        minPrice = Math.min(...evento.TipoBoleto.map((t: any) => t.precio));
     }
     
     return {
         id: evento.id,
-        cat: "Eventos", // Se podría agregar un campo categoría al modelo si se desea
+        cat: evento.categoria || "Eventos",
         tit: evento.titulo,
-        precio: `Desde: $${minPrice.toFixed(2)}`,
-        bg: "from-purple-800 to-purple-400", // Estilos por defecto
+        precio: minPrice > 0 ? `Desde: $${minPrice.toFixed(2)}` : 'Sin precio',
+        bg: "from-purple-800 to-purple-400",
         txt: "text-purple-600 dark:text-purple-400",
-        tag: "bg-purple-100 dark:bg-purple-600/20"
+        tag: "bg-purple-100 dark:bg-purple-600/20",
+        imagen: evento.imagenUrl || null,
+        boletos: evento.TipoBoleto || []
     };
 });
 
@@ -47,7 +49,7 @@ const todosLosEventos = eventosDB.map(evento => {
         <div class="grid grid-cols-1 gap-6 px-6 mx-auto mt-8 max-w-7xl md:grid-cols-2 lg:grid-cols-3">
             {todosLosEventos.map((ev) => (
                 <div class="wrapper-evento" data-title={ev.tit.toLowerCase()} data-category={ev.cat.toLowerCase()}>
-                    <EventoCard id={ev.id} categoria={ev.cat} titulo={ev.tit} precio={ev.precio} colorFondo={ev.bg} colorTexto={ev.txt} colorBgTag={ev.tag} />
+                    <EventoCard id={ev.id} categoria={ev.cat} titulo={ev.tit} precio={ev.precio} colorFondo={ev.bg} colorTexto={ev.txt} colorBgTag={ev.tag} imagen={ev.imagen} boletos={ev.boletos} />
                 </div>
             ))}
         </div>

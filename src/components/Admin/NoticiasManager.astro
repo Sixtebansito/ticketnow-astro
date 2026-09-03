@@ -1,0 +1,133 @@
+---
+import CloudinaryScript from './CloudinaryScript.astro';
+const { noticias, mensaje } = Astro.props;
+---
+
+<div class="flex justify-between items-center mb-8 flex-wrap gap-4">
+    <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white">Noticias</h1>
+</div>
+
+{mensaje && (
+    <div class="p-4 mb-8 text-sm text-green-800 bg-green-100 rounded-lg dark:bg-green-900/30 dark:text-green-400">
+        {mensaje}
+    </div>
+)}
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+    <!-- Formulario Crear Noticia -->
+    <div class="bg-white dark:bg-[#12121a] p-8 rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 h-fit">
+        <h2 id="form-title-noticia" class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Publicar Noticia</h2>
+        <form method="POST" class="space-y-4">
+            <input type="hidden" name="action" id="form-action-noticia" value="create" />
+            <input type="hidden" name="id" id="form-id-noticia" value="" />
+            <div>
+                <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Título</label>
+                <input type="text" name="titulo" required class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Contenido</label>
+                <textarea name="contenido" rows="5" required class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0"></textarea>
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Subir Imagen a Cloudinary</label>
+                <input type="file" id="upload_noticia" data-target="imagenUrl_noticia" accept="image/*" class="cloudinary-upload w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0" />
+                <span id="upload_noticia-status" class="text-sm text-gray-500 mt-1 block">Opcional: Sube un archivo para generar el link automáticamente.</span>
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">URL de Imagen</label>
+                <div class="flex gap-4 items-start">
+                    <div class="flex-1">
+                        <input type="url" id="imagenUrl_noticia" name="imagenUrl" class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0" placeholder="Pega el URL aquí o sube un archivo..." />
+                    </div>
+                    <div class="hidden w-24 h-24 rounded-lg bg-gray-200 dark:bg-gray-800 shrink-0 overflow-hidden border border-gray-300 dark:border-gray-700">
+                        <img id="upload_noticia-preview" src="" alt="Vista previa" class="w-full h-full object-cover" />
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button type="submit" id="form-submit-noticia" class="w-full px-4 py-3 font-bold text-white transition bg-purple-600 rounded-lg hover:bg-purple-700">Publicar Noticia</button>
+                <button type="button" id="form-cancel-noticia" class="hidden w-full px-4 py-3 font-bold text-gray-700 transition bg-gray-200 rounded-lg hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700">Cancelar</button>
+            </div>
+        </form>
+    </div>
+
+
+    <!-- Lista de Noticias -->
+    <div>
+        <h2 class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Noticias Publicadas</h2>
+        <div class="space-y-4">
+            {noticias.map(noticia => (
+                <div class="flex flex-col p-4 bg-white dark:bg-[#12121a] rounded-xl border border-gray-200 dark:border-white/5">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex items-center gap-4">
+                            {noticia.imagenUrl && (
+                                <div class="w-16 h-16 rounded-lg bg-gray-200 dark:bg-gray-800 shrink-0 overflow-hidden">
+                                    <img src={noticia.imagenUrl} alt={noticia.titulo} class="w-full h-full object-cover" />
+                                </div>
+                            )}
+                            <h3 class="font-bold text-gray-900 dark:text-white">{noticia.titulo}</h3>
+                        </div>
+                        <div class="flex gap-2 ml-4">
+                            <button type="button" onclick={`editNoticia(${noticia.id}, '${noticia.titulo.replace(/'/g, "\\'")}', '${noticia.contenido.replace(/'/g, "\\'").replace(/\\n/g, "\\\\n")}', '${noticia.imagenUrl || ''}')`} class="px-3 py-1 text-xs font-medium text-white transition bg-blue-500 rounded-md hover:bg-blue-600">Editar</button>
+                            <form method="POST">
+                                <input type="hidden" name="action" value="toggle" />
+                                <input type="hidden" name="id" value={noticia.id.toString()} />
+                                <input type="hidden" name="activo" value={noticia.activo ? "true" : "false"} />
+                                <button type="submit" class={`px-3 py-1 text-xs font-medium text-white rounded-md transition ${noticia.activo ? 'bg-orange-500 hover:bg-orange-600' : 'bg-green-500 hover:bg-green-600'}`}>
+                                    {noticia.activo ? 'Desactivar' : 'Activar'}
+                                </button>
+                            </form>
+                            <form method="POST" onsubmit="return confirm('¿Estás seguro de eliminar esta noticia?');">
+                                <input type="hidden" name="action" value="delete" />
+                                <input type="hidden" name="id" value={noticia.id.toString()} />
+                                <button type="submit" class="px-3 py-1 text-xs font-medium text-white bg-red-500 rounded-md hover:bg-red-600 transition">
+                                    Eliminar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <span class={`inline-block mr-2 text-xs px-2 py-1 rounded-full ${noticia.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                            {noticia.activo ? 'Activo' : 'Inactivo'}
+                        </span>
+                        <span class="text-sm text-gray-500 dark:text-gray-400">{new Date(noticia.fechaPub).toLocaleDateString()}</span>
+                    </div>
+                    <p class="text-sm text-gray-700 dark:text-gray-300 line-clamp-3">{noticia.contenido}</p>
+                </div>
+            ))}
+            {noticias.length === 0 && (
+                <p class="text-gray-500 dark:text-gray-400">No hay noticias publicadas.</p>
+            )}
+        </div>
+    </div>
+</div>
+
+<script is:inline>
+    function editNoticia(id, titulo, contenido, img) {
+        document.getElementById('form-action-noticia').value = 'edit';
+        document.getElementById('form-id-noticia').value = id;
+        document.getElementById('form-title-noticia').innerText = 'Editar Noticia';
+        document.getElementById('form-submit-noticia').innerText = 'Actualizar Noticia';
+        document.getElementById('form-cancel-noticia').classList.remove('hidden');
+        
+        document.querySelector('input[name="titulo"]').value = titulo;
+        document.querySelector('textarea[name="contenido"]').value = contenido;
+        document.querySelector('input[name="imagenUrl"]').value = img;
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        const cancelBtn = document.getElementById('form-cancel-noticia');
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', () => {
+                document.getElementById('form-action-noticia').value = 'create';
+                document.getElementById('form-id-noticia').value = '';
+                document.getElementById('form-title-noticia').innerText = 'Publicar Noticia';
+                document.getElementById('form-submit-noticia').innerText = 'Publicar Noticia';
+                cancelBtn.classList.add('hidden');
+                document.querySelector('form').reset();
+            });
+        }
+    });
+</script>

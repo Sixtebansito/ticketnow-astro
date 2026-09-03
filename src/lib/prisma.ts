@@ -1,28 +1,16 @@
+import { Pool } from 'pg';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
-import { PrismaMssql } from '@prisma/adapter-mssql';
 
 const globalForPrisma = global as unknown as { prisma: PrismaClient };
 
-let prisma: PrismaClient;
+const connectionString = "postgresql://neondb_owner:npg_SdX5DE9WKoYg@ep-proud-firefly-au93oo0y.c-10.us-east-1.aws.neon.tech/neondb?sslmode=require";
 
-if (!globalForPrisma.prisma) {
-  const config = {
-    server: 'localhost',
-    port: 1433,
-    user: 'sa',
-    password: 'MiloOreo06',
-    database: 'TicketsDB',
-    options: {
-      encrypt: true,
-      trustServerCertificate: true
-    }
-  };
-  const adapter = new PrismaMssql(config);
-  globalForPrisma.prisma = new PrismaClient({ adapter });
-}
+const pool = new Pool({ connectionString });
+const adapter = new PrismaPg(pool);
 
-prisma = globalForPrisma.prisma;
-
-export { prisma };
+export const prisma =
+  globalForPrisma.prisma ||
+  new PrismaClient({ adapter });
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;

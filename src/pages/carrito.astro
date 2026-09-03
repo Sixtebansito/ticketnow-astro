@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Header from '../components/Sections/header.astro';
-import Footer from '../components/Sections/footer.astro';
+import Header from '../components/header/header.astro';
+import Footer from '../components/footer/footer.astro';
 import { prisma } from '../lib/prisma';
 
 let success = false;
@@ -121,7 +121,7 @@ if (Astro.request.method === "POST") {
                                 <script>
                                     localStorage.removeItem('ticketnow_cart');
                                     window.dispatchEvent(new Event('storage'));
-                                    setTimeout(() => window.location.href = '/ticketapp', 1500);
+                                    setTimeout(() => window.location.href = '/precios-vip', 1500);
                                 </script>
                             </div>
                         )}

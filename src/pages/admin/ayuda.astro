@@ -1,13 +1,6 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import Header from '../../components/Sections/header.astro';
-import Footer from '../../components/Sections/footer.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
 import { prisma } from '../../lib/prisma';
-
-const cookieId = Astro.cookies.get('userId')?.value;
-if (!cookieId) return Astro.redirect('/auth');
-const usuario = await prisma.usuario.findUnique({ where: { id: parseInt(cookieId) } });
-if (!usuario || usuario.rol !== 'admin') return Astro.redirect('/');
 
 let mensaje = "";
 
@@ -45,69 +38,62 @@ const faqs = await prisma.preguntaFrecuente.findMany({
 });
 ---
 
-<Layout>
-    <Header />
-    <main class="pt-32 pb-20 min-h-screen bg-gray-50 dark:bg-[#0a0a0e]">
-        <div class="px-6 mx-auto max-w-7xl">
-            <div class="flex justify-between items-center mb-8 flex-wrap gap-4">
-                <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white">Preguntas Frecuentes (FAQ)</h1>
-                <a href="/perfil" class="px-4 py-2 bg-purple-100 text-purple-700 dark:bg-purple-600/20 dark:text-purple-400 font-bold rounded-xl transition hover:bg-purple-200 dark:hover:bg-purple-600/40">&larr; Volver al Perfil</a>
-            </div>
-            
-            {mensaje && (
-                <div class="p-4 mb-8 text-sm text-green-800 bg-green-100 rounded-lg dark:bg-green-900/30 dark:text-green-400">
-                    {mensaje}
-                </div>
-            )}
+<AdminLayout title="Preguntas Frecuentes - TicketNow">
+    <div class="flex justify-between items-center mb-8 flex-wrap gap-4">
+        <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white">Preguntas Frecuentes (FAQ)</h1>
+    </div>
+    
+    {mensaje && (
+        <div class="p-4 mb-8 text-sm text-green-800 bg-green-100 rounded-lg dark:bg-green-900/30 dark:text-green-400">
+            {mensaje}
+        </div>
+    )}
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-                <!-- Formulario -->
-                <div class="bg-white dark:bg-[#12121a] p-8 rounded-2xl shadow-sm border border-gray-200 dark:border-white/5">
-                    <h2 class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Añadir Pregunta</h2>
-                    <form method="POST" class="space-y-4">
-                        <input type="hidden" name="action" value="create" />
-                        <div>
-                            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Pregunta</label>
-                            <input type="text" name="pregunta" required class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0" />
-                        </div>
-                        <div>
-                            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Respuesta</label>
-                            <textarea name="respuesta" required rows="4" class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0"></textarea>
-                        </div>
-                        <button type="submit" class="w-full px-4 py-3 font-bold text-white transition bg-purple-600 rounded-lg hover:bg-purple-700">Guardar</button>
-                    </form>
-                </div>
-
-                <!-- Lista -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+        <!-- Formulario -->
+        <div class="bg-white dark:bg-[#12121a] p-8 rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 h-fit">
+            <h2 class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Añadir Pregunta</h2>
+            <form method="POST" class="space-y-4">
+                <input type="hidden" name="action" value="create" />
                 <div>
-                    <h2 class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Preguntas Registradas</h2>
-                    <div class="space-y-4">
-                        {faqs.map(item => (
-                            <div class="flex items-center justify-between p-4 bg-white dark:bg-[#12121a] rounded-xl border border-gray-200 dark:border-white/5">
-                                <div class="flex-1 mr-4">
-                                    <h3 class="font-bold text-gray-900 dark:text-white">{item.pregunta}</h3>
-                                    <p class="text-sm text-gray-500 dark:text-gray-400 line-clamp-2">{item.respuesta}</p>
-                                    <span class={`inline-block mt-1 text-xs px-2 py-1 rounded-full ${item.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                                        {item.activo ? 'Activo' : 'Inactivo'}
-                                    </span>
-                                </div>
-                                <form method="POST">
-                                    <input type="hidden" name="action" value="toggle" />
-                                    <input type="hidden" name="id" value={item.id.toString()} />
-                                    <input type="hidden" name="activo" value={item.activo ? "true" : "false"} />
-                                    <button type="submit" class={`px-4 py-2 text-sm font-medium text-white rounded-lg transition ${item.activo ? 'bg-red-500 hover:bg-red-600' : 'bg-green-500 hover:bg-green-600'}`}>
-                                        {item.activo ? 'Desactivar' : 'Activar'}
-                                    </button>
-                                </form>
-                            </div>
-                        ))}
-                        {faqs.length === 0 && (
-                            <p class="text-gray-500 dark:text-gray-400">No hay preguntas registradas.</p>
-                        )}
-                    </div>
+                    <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Pregunta</label>
+                    <input type="text" name="pregunta" required class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0" />
                 </div>
+                <div>
+                    <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Respuesta</label>
+                    <textarea name="respuesta" required rows="4" class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0"></textarea>
+                </div>
+                <button type="submit" class="w-full px-4 py-3 font-bold text-white transition bg-purple-600 rounded-lg hover:bg-purple-700">Guardar</button>
+            </form>
+        </div>
+
+        <!-- Lista -->
+        <div>
+            <h2 class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Preguntas Registradas</h2>
+            <div class="space-y-4">
+                {faqs.map(item => (
+                    <div class="flex items-center justify-between p-4 bg-white dark:bg-[#12121a] rounded-xl border border-gray-200 dark:border-white/5 gap-4">
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-900 dark:text-white">{item.pregunta}</h3>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 line-clamp-2">{item.respuesta}</p>
+                            <span class={`inline-block mt-1 text-xs px-2 py-1 rounded-full ${item.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                                {item.activo ? 'Activo' : 'Inactivo'}
+                            </span>
+                        </div>
+                        <form method="POST">
+                            <input type="hidden" name="action" value="toggle" />
+                            <input type="hidden" name="id" value={item.id.toString()} />
+                            <input type="hidden" name="activo" value={item.activo ? "true" : "false"} />
+                            <button type="submit" class={`px-4 py-2 text-sm font-medium text-white rounded-lg transition ${item.activo ? 'bg-red-500 hover:bg-red-600' : 'bg-green-500 hover:bg-green-600'}`}>
+                                {item.activo ? 'Desactivar' : 'Activar'}
+                            </button>
+                        </form>
+                    </div>
+                ))}
+                {faqs.length === 0 && (
+                    <p class="text-gray-500 dark:text-gray-400">No hay preguntas registradas.</p>
+                )}
             </div>
         </div>
-    </main>
-    <Footer />
-</Layout>
+    </div>
+</AdminLayout>

@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Header from '../components/Sections/header.astro';
-import Footer from '../components/Sections/footer.astro';
+import Header from '../components/header/header.astro';
+import Footer from '../components/footer/footer.astro';
 import { prisma } from '../lib/prisma';
 
 // Obtenemos las noticias desde la base de datos, ordenadas por fecha de publicación
@@ -30,7 +30,13 @@ const otrasNoticias = noticiasDB.length > 1 ? noticiasDB.slice(1) : [];
         <section class="px-6 mx-auto mb-12 max-w-7xl">
             {noticiaPrincipal ? (
             <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 rounded-3xl overflow-hidden shadow-sm dark:shadow-none group flex flex-col md:flex-row transition-colors">
-                <div class="w-full h-64 transition duration-500 origin-center md:w-1/2 md:h-auto bg-linear-to-br from-purple-800 to-indigo-900 group-hover:scale-105" style={noticiaPrincipal.imagenUrl ? `background-image: url('${noticiaPrincipal.imagenUrl}'); background-size: cover; background-position: center;` : ''}></div>
+                {noticiaPrincipal.imagenUrl ? (
+                    <div class="w-full md:w-1/2 md:h-auto overflow-hidden">
+                        <img src={noticiaPrincipal.imagenUrl} alt={noticiaPrincipal.titulo} class="w-full h-64 md:h-full object-cover transition duration-500 origin-center group-hover:scale-105" />
+                    </div>
+                ) : (
+                    <div class="w-full h-64 md:w-1/2 md:h-auto bg-linear-to-br from-purple-800 to-indigo-900"></div>
+                )}
                 
                 <div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center z-10 bg-white dark:bg-[#12121a]">
                     <span class="inline-block px-3 py-1 mb-6 text-xs font-bold tracking-widest text-purple-600 bg-purple-100 rounded-full dark:bg-purple-600/20 dark:text-purple-400 w-max">EXCLUSIVA</span>
@@ -55,7 +61,9 @@ const otrasNoticias = noticiasDB.length > 1 ? noticiasDB.slice(1) : [];
                 {otrasNoticias.length > 0 ? otrasNoticias.map(noticia => (
                 <article class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 p-6 rounded-2xl shadow-sm dark:shadow-none hover:border-purple-500/30 dark:hover:border-purple-500/30 transition group flex flex-col h-full">
                     {noticia.imagenUrl && (
-                        <div class="w-full h-40 mb-4 rounded-xl bg-cover bg-center" style={`background-image: url('${noticia.imagenUrl}')`}></div>
+                        <div class="w-full h-40 mb-4 rounded-xl overflow-hidden">
+                            <img src={noticia.imagenUrl} alt={noticia.titulo} class="w-full h-full object-cover" />
+                        </div>
                     )}
                     <span class="inline-block px-3 py-1 mb-4 text-xs font-semibold text-blue-600 bg-blue-100 rounded-full dark:bg-blue-500/20 dark:text-blue-400 w-max">NOTICIA</span>
                     <h4 class="mb-3 text-xl font-bold text-gray-900 transition dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400">{noticia.titulo}</h4>

@@ -1,0 +1,60 @@
+---
+interface Props {
+    id?: string | number;
+    categoria: string;
+    titulo: string;
+    precio: string;
+    colorFondo: string;     // Gradiente de respaldo
+    colorTexto: string;     // Color para la etiqueta
+    colorBgTag: string;     // Fondo de la etiqueta
+    imagen?: string;        // Prop para la imagen de fondo
+    boletos?: any[];        // Tickets array for the modal
+}
+
+const { id, categoria, titulo, precio, colorFondo, colorTexto, colorBgTag, imagen, boletos = [] } = Astro.props;
+const eventSlug = titulo.toLowerCase().replace(/\s+/g, '-');
+const urlDetalle = id ? `/eventos/${id}` : '/detalle-evento';
+const boletosJson = JSON.stringify(boletos);
+---
+
+<div class="group relative rounded-4xl overflow-hidden shadow-md hover:shadow-2xl dark:hover:shadow-purple-900/20 transition-all duration-500 flex flex-col h-105 w-full border border-gray-200/50 dark:border-white/5">
+    
+    {imagen ? (
+        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110" style={`background-image: url('${imagen}');`}></div>
+    ) : (
+        <div class={`absolute inset-0 bg-linear-to-br ${colorFondo} transition-transform duration-700 group-hover:scale-110`}></div>
+    )}
+
+    <div class="absolute inset-0 bg-linear-to-t from-[#0a0a0e] via-[#0a0a0e]/60 to-transparent opacity-95"></div>
+
+    <div class="absolute top-6 w-full flex justify-center z-10">
+        <span class={`px-4 py-1.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest ${colorBgTag} ${colorTexto} backdrop-blur-md shadow-sm`}>
+            {categoria}
+        </span>
+    </div>
+
+    <div class="relative z-10 p-6 md:p-8 flex flex-col h-full justify-end items-center text-center mt-auto">
+        
+        <a href={urlDetalle} class="hover:text-purple-400 transition-colors">
+            <h3 class="text-2xl md:text-3xl font-extrabold text-white mb-2 leading-tight drop-shadow-md">{titulo}</h3>
+        </a>
+        <p class="text-gray-300 text-xs md:text-sm mb-6 font-medium drop-shadow">15 Agosto 2026 • Estadio Atahualpa</p>
+        
+        <div class="w-full flex flex-col items-center gap-5">
+            <span class="text-3xl font-black text-white drop-shadow-md">{precio}</span>
+            
+            <div class="flex w-full gap-3 justify-center">
+                <a href={urlDetalle} class="w-1/2 py-3 rounded-xl text-xs font-bold border border-white/20 text-white hover:bg-white/10 transition flex items-center justify-center backdrop-blur-sm">
+                    Ver Detalles
+                </a>
+                
+                <button class="btn-abrir-modal w-1/2 bg-purple-600 hover:bg-purple-500 text-white py-3 rounded-xl text-xs font-bold transition shadow-lg shadow-purple-600/40"
+                    data-id={id} 
+                    data-nombre={titulo}
+                    data-boletos={boletosJson}>
+                    Comprar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

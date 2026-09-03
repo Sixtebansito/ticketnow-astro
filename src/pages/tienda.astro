@@ -1,71 +1,35 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Header from '../components/Sections/header.astro';
-import Footer from '../components/Sections/footer.astro';
-import Busqueda from '../components/Sections/busqueda.astro';
-import EventoCard from '../components/Ui/EventoCard.astro';
-import ProductoCard from '../components/Ui/ProductoCard.astro';
-
+import Header from '../components/header/header.astro';
+import Footer from '../components/footer/footer.astro';
+import Busqueda from '../components/busqueda/busqueda.astro';
+import ProductoCard from '../components/ProductoCard/ProductoCard.astro';
 import { prisma } from '../lib/prisma';
-
-const eventos = await prisma.evento.findMany({
-    where: { activo: true },
-    take: 3,
-    orderBy: { fecha: 'asc' }
-});
 
 const mercancia = await prisma.mercancia.findMany({
     where: { activo: true },
-    include: { inventario: true },
-    take: 3,
-    orderBy: { id: 'desc' }
+    orderBy: { id: 'asc' },
+    include: { InventarioMercancia: true }
 });
 ---
 
 <Layout>
     <Header />
     <main class="pt-32 pb-20 min-h-screen bg-gray-50 dark:bg-[#0a0a0e] transition-colors duration-300">
-        
-        <section class="px-6 mx-auto mb-20 max-w-7xl">
-            <h2 class="mb-2 text-3xl font-extrabold text-gray-900 dark:text-white">Buscar Eventos</h2>
-            <p class="mb-6 text-sm text-gray-600 dark:text-gray-400">Explora conciertos, obras de teatro y eventos deportivos.</p>
+        <div class="px-6 mx-auto mb-8 max-w-7xl">
+            <h1 class="mb-2 text-4xl font-extrabold text-gray-900 dark:text-white">Tienda de Mercancía Oficial</h1>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Adquiere ropa, accesorios y coleccionables exclusivos.</p>
+        </div>
 
-            <Busqueda placeholder="Busca artista, evento y presiona Enter..." filtros={["Conciertos", "Teatro", "Deportes"]} redireccionUrl="/eventos" />
+        <Busqueda placeholder="Filtrar mercancía..." filtros={["Ropa", "Accesorios", "Coleccionables"]} objetivoFiltro=".wrapper-producto" />
 
-            <div class="grid grid-cols-1 gap-6 mt-8 mb-8 md:grid-cols-3">
-                {eventos.map((ev, i) => {
-                    const colores = [
-                        { bg: "from-purple-800 to-purple-400", txt: "text-purple-600 dark:text-purple-400", tag: "bg-purple-100 dark:bg-purple-600/20" },
-                        { bg: "from-blue-800 to-blue-400", txt: "text-blue-600 dark:text-blue-400", tag: "bg-blue-100 dark:bg-blue-600/20" },
-                        { bg: "from-orange-800 to-orange-400", txt: "text-orange-700 dark:text-orange-400", tag: "bg-orange-100 dark:bg-orange-500/20" }
-                    ];
-                    const c = colores[i % colores.length];
-                    return <EventoCard id={ev.id} categoria="Evento" titulo={ev.titulo} precio={`$${ev.precio.toFixed(2)}`} colorFondo={c.bg} colorTexto={c.txt} colorBgTag={c.tag} />
-                })}
-            </div>
-
-            <div class="text-center">
-                <a href="/eventos" class="inline-block px-8 py-3 text-sm font-bold text-purple-600 transition bg-transparent border border-purple-600 rounded-full dark:text-purple-400 hover:bg-purple-600 hover:text-white">Ver todos los eventos</a>
-            </div>
-        </section>
-
-        <section class="px-6 mx-auto max-w-7xl">
-            <h2 class="mb-2 text-3xl font-extrabold text-gray-900 dark:text-white">Buscar Mercancía Oficial</h2>
-            <p class="mb-6 text-sm text-gray-600 dark:text-gray-400">Adquiere prendas, accesorios y coleccionables exclusivos.</p>
-
-            <Busqueda placeholder="Busca gorras, hoodies y presiona Enter..." filtros={["Ropa", "Accesorios", "Coleccionables"]} redireccionUrl="/mercancia" />
-
-            <div class="grid grid-cols-1 gap-6 mt-8 mb-8 md:grid-cols-3">
-                {mercancia.map(prod => (
-                    <ProductoCard categoria={prod.categoria} titulo={prod.titulo} precio={`$${prod.precio.toFixed(2)}`} descripcion={prod.descripcion} tallas={prod.tallas ? prod.tallas.split(',') : []} colores={prod.colores ? prod.colores.split(',') : []} inventario={prod.inventario} />
-                ))}
-            </div>
-
-            <div class="text-center">
-                <a href="/mercancia" class="inline-block px-8 py-3 text-sm font-bold text-purple-600 transition bg-transparent border border-purple-600 rounded-full dark:text-purple-400 hover:bg-purple-600 hover:text-white">Ver toda la mercancía</a>
-            </div>
-        </section>
-
+        <div class="grid grid-cols-1 gap-8 px-6 mx-auto mt-8 max-w-7xl md:grid-cols-2 lg:grid-cols-3">
+            {mercancia.map((prod) => (
+                <div class="wrapper-producto" data-title={prod.titulo.toLowerCase()} data-category={prod.categoria.toLowerCase()}>
+                    <ProductoCard categoria={prod.categoria} titulo={prod.titulo} precio={`$${prod.precio.toFixed(2)}`} descripcion={prod.descripcion} tallas={prod.InventarioMercancia ? [...new Set(prod.InventarioMercancia.map((inv: any) => inv.talla))] : []} colores={prod.colores ? prod.colores.split(',') : []} inventario={prod.InventarioMercancia} imagenUrl={prod.imagenUrl} />
+                </div>
+            ))}
+        </div>
     </main>
     <Footer />
 </Layout>

@@ -1,0 +1,39 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import DashboardView from '../../components/Admin/DashboardView.astro';
+import { prisma } from '../../lib/prisma';
+
+// Fetch stats for the dashboard
+const usuariosCount = await prisma.usuario.count();
+const pedidosAprobados = await prisma.pedido.aggregate({
+    _sum: { total: true },
+    where: { estado: 'Aprobado' }
+});
+const totalVentas = pedidosAprobados._sum.total || 0;
+const pedidosPendientes = await prisma.pedido.count({
+    where: { estado: 'Pendiente' }
+});
+const solicitudesVip = await prisma.solicitudVip.count({
+    where: { estado: 'Pendiente' }
+});
+
+const quickLinks = [
+    { href: "/admin/aprobaciones", label: "Aprobaciones", desc: "Gestionar pedidos y solicitudes VIP", bgColor: "bg-purple-50 dark:bg-purple-900/20", borderColor: "border-purple-200 dark:border-purple-500/30" },
+    { href: "/admin/eventos", label: "Eventos", desc: "Gestionar conciertos y fechas", bgColor: "bg-white dark:bg-[#12121a]", borderColor: "border-gray-200 dark:border-white/5" },
+    { href: "/admin/noticias", label: "Noticias", desc: "Gestionar noticias y anuncios", bgColor: "bg-white dark:bg-[#12121a]", borderColor: "border-gray-200 dark:border-white/5" },
+    { href: "/admin/ayuda", label: "Preguntas Frecuentes", desc: "Añadir o desactivar FAQs", bgColor: "bg-white dark:bg-[#12121a]", borderColor: "border-gray-200 dark:border-white/5" },
+    { href: "/admin/mercancia", label: "Mercancía", desc: "Gestionar tienda", bgColor: "bg-white dark:bg-[#12121a]", borderColor: "border-gray-200 dark:border-white/5" },
+    { href: "/admin/auditoria", label: "Auditoría", desc: "Ver registro de acciones", bgColor: "bg-white dark:bg-[#12121a]", borderColor: "border-gray-200 dark:border-white/5" },
+    { href: "/admin/usuarios", label: "Usuarios", desc: "Ver y administrar usuarios", bgColor: "bg-white dark:bg-[#12121a]", borderColor: "border-gray-200 dark:border-white/5" },
+];
+---
+
+<AdminLayout title="Panel de Administración - TicketNow">
+    <DashboardView 
+        usuariosCount={usuariosCount}
+        totalVentas={totalVentas}
+        pedidosPendientes={pedidosPendientes}
+        solicitudesVip={solicitudesVip}
+        quickLinks={quickLinks}
+    />
+</AdminLayout>

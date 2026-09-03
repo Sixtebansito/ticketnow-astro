@@ -11,6 +11,9 @@ export default defineConfig({
     mode: 'standalone',
   }),
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    ssr: {
+      external: ['@prisma/client', '@neondatabase/serverless', 'ws']
+    }
   }
 });

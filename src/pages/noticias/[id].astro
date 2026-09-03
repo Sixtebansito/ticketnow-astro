@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import Header from '../../components/Sections/header.astro';
-import Footer from '../../components/Sections/footer.astro';
+import Header from '../../components/header/header.astro';
+import Footer from '../../components/footer/footer.astro';
 import { prisma } from '../../lib/prisma';
 import '../../styles/global.css';
 
@@ -29,9 +29,11 @@ if (!noticia) {
             </h1>
             
             <div class="flex items-center gap-4 mb-10 text-gray-600 dark:text-gray-400">
+                {noticia.fechaPub && (
                 <time datetime={noticia.fechaPub.toISOString()}>
                     {noticia.fechaPub.toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' })}
                 </time>
+                )}
             </div>
 
             {noticia.imagenUrl && (

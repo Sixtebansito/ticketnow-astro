@@ -7,17 +7,28 @@ interface Props {
   tallas: string[];
   colores: string[];
   inventario?: { talla: string, stock: number }[];
+  imagenUrl?: string | null;
 }
 
-const { categoria, titulo, precio, descripcion, tallas, colores, inventario } = Astro.props;
+const { categoria, titulo, precio, descripcion, tallas, colores, inventario, imagenUrl } = Astro.props;
+const isTotalAgotado = inventario && inventario.length > 0 ? inventario.reduce((acc, i) => acc + i.stock, 0) === 0 : false;
 ---
 
 <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 rounded-3xl overflow-hidden shadow-sm dark:shadow-none hover:border-purple-500/30 dark:hover:border-purple-500/30 transition-all duration-300 flex flex-col h-105 group product-card">
   <div class="h-64 bg-linear-to-tr from-purple-900/40 to-indigo-900/40 dark:from-purple-900/20 dark:to-indigo-950/40 relative flex items-center justify-center overflow-hidden">
-    <div class="absolute inset-0 bg-purple-600/5 group-hover:scale-105 transition-transform duration-500"></div>
-    <span class="text-xs font-bold tracking-widest text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-600/20 px-3 py-1 rounded-full absolute top-4 left-4 uppercase">
+    {imagenUrl ? (
+      <img src={imagenUrl} alt={titulo} class={`absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${isTotalAgotado ? 'grayscale opacity-60' : ''}`} />
+    ) : (
+      <div class="absolute inset-0 bg-purple-600/5 group-hover:scale-105 transition-transform duration-500"></div>
+    )}
+    <span class="text-xs font-bold tracking-widest text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-600/20 px-3 py-1 rounded-full absolute top-4 left-4 uppercase z-10">
       {categoria}
     </span>
+    {isTotalAgotado && (
+      <div class="absolute inset-0 bg-black/50 flex items-center justify-center z-20">
+        <span class="bg-red-600 text-white font-black text-xl px-4 py-2 border-2 border-red-800 rounded uppercase tracking-widest transform -rotate-12">AGOTADO</span>
+      </div>
+    )}
   </div>
 
   <div class="p-6 flex flex-col grow">
@@ -76,13 +87,14 @@ const { categoria, titulo, precio, descripcion, tallas, colores, inventario } = 
     </div>
 
     <button 
-        class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-purple-600/10 btn-add-cart"
+        class={`w-full font-bold py-3 rounded-xl transition shadow-lg btn-add-cart ${isTotalAgotado ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 cursor-not-allowed shadow-none' : 'bg-purple-600 hover:bg-purple-700 text-white shadow-purple-600/10'}`}
         data-id={titulo.toLowerCase().replace(/\s+/g, '-')}
         data-title={titulo}
         data-price={precio.replace('$', '')}
         data-category={categoria}
+        disabled={isTotalAgotado}
     >
-        Agregar al carrito
+        {isTotalAgotado ? 'Agotado' : 'Agregar al carrito'}
     </button>
   </div>
 </div>

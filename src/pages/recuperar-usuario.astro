@@ -1,0 +1,44 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/header/header.astro';
+import Footer from '../components/footer/footer.astro';
+import RecuperarUsuarioForm from '../components/Auth/RecuperarUsuarioForm.astro';
+
+import { prisma } from '../lib/prisma';
+
+let mensaje = "";
+
+if (Astro.request.method === "POST") {
+    try {
+        const data = await Astro.request.formData();
+        const email = data.get("email")?.toString();
+        
+        if (email) {
+            const usuario = await prisma.usuario.findUnique({ where: { email } });
+            
+            if (usuario) {
+                console.log(`\n[DEV] Usuario recuperado: El username asociado a ${email} es '${usuario.username}'\n`);
+            }
+            
+            mensaje = "Si el correo está registrado, recibirás un mensaje con tu nombre de usuario.";
+        } else {
+            mensaje = "Por favor, ingresa un correo válido.";
+        }
+    } catch (error) {
+        mensaje = "Error al procesar la solicitud.";
+    }
+}
+---
+
+<Layout title="Recuperar Usuario - TicketNow">
+    <Header />
+    <main class="flex items-center justify-center min-h-screen pt-24 pb-12 bg-gray-50 dark:bg-[#0a0a0e] px-4">
+        <div class="w-full max-w-md p-8 bg-white border border-gray-200 shadow-xl dark:bg-[#12121a] dark:border-white/5 rounded-3xl">
+            <RecuperarUsuarioForm mensaje={mensaje} />
+        </div>
+    </main>
+    <Footer />
+</Layout>
+    </main>
+    <Footer />
+</Layout>

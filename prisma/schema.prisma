@@ -3,183 +3,167 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlserver"
+  provider = "postgresql"
 }
 
 model Usuario {
-  id            Int           @id @default(autoincrement())
-  nombre        String
-  username      String        @unique
-  email         String        @unique
-  password      String
-  rol           String        @default("cliente") // "admin" o "cliente"
-  esVip         Boolean       @default(false)
-  fechaRegistro DateTime      @default(now())
-  
-  suscripciones Suscripcion[]
-  carritoItems  CarritoItem[]
-  pedidos       Pedido[]
-  mensajesChat  MensajeChat[]
+  id             Int            @id @default(autoincrement())
+  nombre         String         @db.VarChar(255)
+  username       String         @unique @db.VarChar(255)
+  email          String         @unique @db.VarChar(255)
+  password       String         @db.VarChar(255)
+  rol            String?        @db.VarChar(50)
+  esVip          Boolean?
+  fechaRegistro  DateTime?      @db.Timestamp(6)
+  resetToken     String?        @db.VarChar(255)
+  resetTokenExpiry DateTime?    @db.Timestamp(6)
+  auditorias     Auditoria[]
+  carritoItems   CarritoItem[]
+  mensajesChat   MensajeChat[]
+  pedidos        Pedido[]
   solicitudesVip SolicitudVip[]
-  auditorias    Auditoria[]
+  suscripciones  Suscripcion[]
 }
 
 model Evento {
-  id          Int           @id @default(autoincrement())
-  titulo      String
-  descripcion String
-  fecha       DateTime
-  lugar       String
-  precio      Float
-  activo      Boolean       @default(true) // Para desactivar si ya pasaron
-  imagenUrl   String?
-  
-  tiposEntrada TipoEntrada[]
+  id           Int           @id @default(autoincrement())
+  titulo       String        @db.VarChar(255)
+  descripcion  String
+  fecha        DateTime      @db.Timestamp(6)
+  lugar        String        @db.VarChar(255)
+  activo       Boolean?
+  imagenUrl    String?       @db.VarChar(255)
+  categoria    String?       @db.VarChar(100)
   carritoItems CarritoItem[]
   pedidoItems  PedidoItem[]
+  TipoBoleto   TipoBoleto[]
 }
 
 model Noticia {
-  id          Int      @id @default(autoincrement())
-  titulo      String
-  contenido   String
-  imagenUrl   String?
-  activo      Boolean  @default(true)
-  fechaPub    DateTime @default(now())
+  id        Int       @id @default(autoincrement())
+  titulo    String    @db.VarChar(255)
+  resumen   String?   @db.VarChar(255)
+  contenido String
+  imagenUrl String?   @db.VarChar(255)
+  activo    Boolean?
+  fechaPub  DateTime? @db.Timestamp(6)
 }
 
 model Mercancia {
-  id          Int      @id @default(autoincrement())
-  titulo      String
-  descripcion String
-  precio      Float
-  categoria   String
-  tallas      String?  // JSON stringificado o csv (ej: "S,M,L")
-  colores     String?  // CSV (ej: "#000,#fff")
-  imagenUrl   String?
-  activo      Boolean  @default(true)
-  
-  inventario  InventarioMercancia[]
-  carritoItems CarritoItem[]
-  pedidoItems  PedidoItem[]
+  id                  Int                   @id @default(autoincrement())
+  titulo              String                @db.VarChar(255)
+  descripcion         String
+  precio              Float
+  categoria           String                @db.VarChar(255)
+  colores             String?               @db.VarChar(255)
+  imagenUrl           String?               @db.VarChar(255)
+  activo              Boolean?
+  carritoItems        CarritoItem[]
+  InventarioMercancia InventarioMercancia[]
+  pedidoItems         PedidoItem[]
 }
 
 model PreguntaFrecuente {
-  id          Int      @id @default(autoincrement())
-  pregunta    String
-  respuesta   String
-  activo      Boolean  @default(true)
+  id        Int      @id @default(autoincrement())
+  pregunta  String   @db.VarChar(255)
+  respuesta String
+  activo    Boolean?
 }
 
 model MensajeChat {
-  id          Int      @id @default(autoincrement())
-  texto       String
-  fecha       DateTime @default(now())
-  
-  usuarioId   Int
-  usuario     Usuario  @relation(fields: [usuarioId], references: [id])
+  id        Int       @id @default(autoincrement())
+  texto     String
+  fecha     DateTime? @db.Timestamp(6)
+  usuarioId Int
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model Suscripcion {
-  id          Int      @id @default(autoincrement())
-  tipo        String   // Ej. "Basica", "Premium"
-  fechaInicio DateTime @default(now())
-  fechaFin    DateTime?
-  
+  id          Int       @id @default(autoincrement())
+  tipo        String    @db.VarChar(255)
+  fechaInicio DateTime? @db.Timestamp(6)
+  fechaFin    DateTime? @db.Timestamp(6)
   usuarioId   Int
-  usuario     Usuario  @relation(fields: [usuarioId], references: [id])
+  usuario     Usuario   @relation(fields: [usuarioId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
-// Carrito de compras (estado actual, antes del pago)
 model CarritoItem {
-  id        Int      @id @default(autoincrement())
-  cantidad  Int      @default(1)
-  
-  usuarioId Int
-  usuario   Usuario  @relation(fields: [usuarioId], references: [id])
-  
-  eventoId  Int?
-  evento    Evento?   @relation(fields: [eventoId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  
-  tipoEntradaId Int?
-  tipoEntrada   TipoEntrada? @relation(fields: [tipoEntradaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  
-  mercanciaId Int?
-  mercancia   Mercancia? @relation(fields: [mercanciaId], references: [id])
-  
-  talla       String?
+  id           Int         @id @default(autoincrement())
+  cantidad     Int?
+  usuarioId    Int
+  eventoId     Int?
+  tipoBoletoId Int?
+  mercanciaId  Int?
+  talla        String?     @db.VarChar(50)
+  evento       Evento?     @relation(fields: [eventoId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  mercancia    Mercancia?  @relation(fields: [mercanciaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  TipoBoleto   TipoBoleto? @relation(fields: [tipoBoletoId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario      Usuario     @relation(fields: [usuarioId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
-// Historial de compras
 model Pedido {
-  id          Int          @id @default(autoincrement())
-  fecha       DateTime     @default(now())
-  total       Float
-  estado      String       @default("Pendiente") // "Pendiente", "Aprobado", "Rechazado"
-  
-  usuarioId   Int
-  usuario     Usuario      @relation(fields: [usuarioId], references: [id])
-  
-  items       PedidoItem[]
+  id        Int          @id @default(autoincrement())
+  fecha     DateTime?    @db.Timestamp(6)
+  total     Float
+  estado    String?      @db.VarChar(50)
+  usuarioId Int
+  usuario   Usuario      @relation(fields: [usuarioId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  items     PedidoItem[]
 }
 
 model PedidoItem {
-  id        Int      @id @default(autoincrement())
-  cantidad  Int
-  precioUn  Float    // Precio al momento de la compra
-  
-  pedidoId  Int
-  pedido    Pedido   @relation(fields: [pedidoId], references: [id])
-  
-  eventoId  Int?
-  evento    Evento?   @relation(fields: [eventoId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  
-  tipoEntradaId Int?
-  tipoEntrada   TipoEntrada? @relation(fields: [tipoEntradaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  
-  mercanciaId Int?
-  mercancia   Mercancia? @relation(fields: [mercanciaId], references: [id])
-  
-  talla       String?
-}
-
-model TipoEntrada {
-  id        Int      @id @default(autoincrement())
-  nombre    String
-  precio    Float
-  
-  eventoId  Int
-  evento    Evento   @relation(fields: [eventoId], references: [id])
-  
-  carritoItems CarritoItem[]
-  pedidoItems  PedidoItem[]
+  id           Int         @id @default(autoincrement())
+  cantidad     Int
+  precioUn     Float
+  pedidoId     Int
+  eventoId     Int?
+  tipoBoletoId Int?
+  mercanciaId  Int?
+  talla        String?     @db.VarChar(50)
+  evento       Evento?     @relation(fields: [eventoId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  mercancia    Mercancia?  @relation(fields: [mercanciaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  pedido       Pedido      @relation(fields: [pedidoId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  TipoBoleto   TipoBoleto? @relation(fields: [tipoBoletoId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model InventarioMercancia {
-  id          Int       @id @default(autoincrement())
-  talla       String
-  stock       Int       @default(0)
-  
-  mercanciaId Int
-  mercancia   Mercancia @relation(fields: [mercanciaId], references: [id])
+  id           Int       @id @default(autoincrement())
+  mercancia_id Int
+  talla        String    @db.VarChar(50)
+  stock        Int?
+  Mercancia    Mercancia @relation(fields: [mercancia_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model SolicitudVip {
-  id        Int      @id @default(autoincrement())
-  estado    String   @default("Pendiente") // "Pendiente", "Aprobado", "Rechazado"
-  fecha     DateTime @default(now())
-  
+  id        Int       @id @default(autoincrement())
   usuarioId Int
-  usuario   Usuario  @relation(fields: [usuarioId], references: [id])
+  estado    String?   @db.VarChar(50)
+  fecha     DateTime? @db.Timestamp(6)
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model Auditoria {
-  id        Int      @id @default(autoincrement())
-  accion    String
-  tabla     String?
-  detalle   String? @db.VarChar(Max)
-  fecha     DateTime @default(now())
-  
+  id        Int       @id @default(autoincrement())
+  accion    String    @db.VarChar(255)
+  tabla     String?   @db.VarChar(100)
+  detalle   String?
+  fecha     DateTime? @db.Timestamp(6)
   usuarioId Int
-  usuario   Usuario  @relation(fields: [usuarioId], references: [id])
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model Configuracion {
+  id    Int     @id @default(autoincrement())
+  clave String  @unique @db.VarChar(100)
+  valor String? @db.VarChar(500)
+}
+
+model TipoBoleto {
+  id          Int           @id @default(autoincrement())
+  evento_id   Int
+  nombre      String        @db.VarChar(255)
+  precio      Float
+  CarritoItem CarritoItem[]
+  PedidoItem  PedidoItem[]
+  Evento      Evento        @relation(fields: [evento_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }

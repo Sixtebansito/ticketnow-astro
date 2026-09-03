@@ -1,0 +1,73 @@
+---
+import Layout from './Layout.astro';
+import Header from '../components/header/header.astro';
+import Footer from '../components/footer/footer.astro';
+import { prisma } from '../lib/prisma';
+
+interface Props {
+  title?: string;
+}
+
+const { title = "Panel de Administración - TicketNow" } = Astro.props;
+
+// Check auth and role
+const cookieId = Astro.cookies.get('userId')?.value;
+if (!cookieId) return Astro.redirect('/auth');
+const usuario = await prisma.usuario.findUnique({ where: { id: parseInt(cookieId) } });
+if (!usuario || usuario.rol !== 'admin') return Astro.redirect('/');
+
+// Enlaces del sidebar
+const sidebarLinks = [
+    { href: "/admin", label: "Dashboard", icon: "📊" },
+    { href: "/admin/aprobaciones", label: "Aprobaciones", icon: "✔️" },
+    { href: "/admin/eventos", label: "Eventos", icon: "📅" },
+    { href: "/admin/noticias", label: "Noticias", icon: "📰" },
+    { href: "/admin/mercancia", label: "Mercancía", icon: "👕" },
+    { href: "/admin/usuarios", label: "Usuarios", icon: "👥" },
+    { href: "/admin/ayuda", label: "Preguntas Frec.", icon: "❓" },
+    { href: "/admin/auditoria", label: "Auditoría", icon: "📜" },
+];
+
+const currentPath = new URL(Astro.request.url).pathname;
+---
+
+<Layout title={title}>
+    <Header />
+    <main class="pt-32 pb-20 min-h-screen bg-gray-50 dark:bg-[#0a0a0e] transition-colors duration-300">
+        <div class="px-6 mx-auto max-w-7xl flex flex-col lg:flex-row gap-8">
+            
+            <!-- Sidebar -->
+            <aside class="w-full lg:w-64 shrink-0">
+                <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 rounded-2xl p-6 sticky top-32 shadow-sm">
+                    <h2 class="text-xl font-extrabold text-gray-900 dark:text-white mb-6">Menú Admin</h2>
+                    <nav class="space-y-2">
+                        {sidebarLinks.map(link => (
+                            <a 
+                                href={link.href} 
+                                class={`flex items-center gap-3 px-4 py-3 rounded-xl transition font-bold text-sm ${
+                                    (link.href === '/admin' ? currentPath === '/admin' : currentPath.startsWith(link.href)) 
+                                        ? 'bg-purple-600 text-white shadow-md shadow-purple-600/20' 
+                                        : 'text-gray-600 dark:text-gray-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-purple-600 dark:hover:text-purple-400'
+                                }`}
+                            >
+                                <span class="text-lg">{link.icon}</span>
+                                {link.label}
+                            </a>
+                        ))}
+                        <a href="/perfil" class="flex items-center gap-3 px-4 py-3 mt-4 rounded-xl transition font-bold text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5 border border-transparent hover:border-gray-200 dark:hover:border-white/10">
+                            <span class="text-lg">&larr;</span>
+                            Volver al Perfil
+                        </a>
+                    </nav>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <section class="grow min-w-0">
+                <slot />
+            </section>
+            
+        </div>
+    </main>
+    <Footer />
+</Layout>

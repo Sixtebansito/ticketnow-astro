@@ -1,0 +1,45 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import UsuariosManager from '../../components/Admin/UsuariosManager.astro';
+import { prisma } from '../../lib/prisma';
+
+let mensaje = "";
+
+if (Astro.request.method === "POST") {
+    try {
+        const data = await Astro.request.formData();
+        const action = data.get("action")?.toString();
+        const id = parseInt(data.get("id")?.toString() || "0");
+
+        if (action === "toggleRole") {
+            const currentRole = data.get("currentRole")?.toString();
+            const newRole = currentRole === "admin" ? "cliente" : "admin";
+            
+            await prisma.usuario.update({
+                where: { id },
+                data: { rol: newRole }
+            });
+            mensaje = `Rol del usuario actualizado a ${newRole}.`;
+        } else if (action === "toggleVip") {
+            const esVip = data.get("esVip") === "true";
+            
+            await prisma.usuario.update({
+                where: { id },
+                data: { esVip: !esVip }
+            });
+            mensaje = `Estado VIP del usuario actualizado.`;
+        }
+    } catch (error) {
+        console.error(error);
+        mensaje = "Error al procesar la solicitud.";
+    }
+}
+
+const usuarios = await prisma.usuario.findMany({
+    orderBy: { fechaRegistro: 'desc' }
+});
+---
+
+<AdminLayout title="Gestión de Usuarios - TicketNow">
+    <UsuariosManager usuarios={usuarios} mensaje={mensaje} />
+</AdminLayout>

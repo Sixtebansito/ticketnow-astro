@@ -1,14 +1,7 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import Header from '../../components/Sections/header.astro';
-import Footer from '../../components/Sections/footer.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import EventosManager from '../../components/Admin/EventosManager.astro';
 import { prisma } from '../../lib/prisma';
-
-// Check auth and role
-const cookieId = Astro.cookies.get('userId')?.value;
-if (!cookieId) return Astro.redirect('/auth');
-const usuario = await prisma.usuario.findUnique({ where: { id: parseInt(cookieId) } });
-if (!usuario || usuario.rol !== 'admin') return Astro.redirect('/');
 
 let mensaje = "";
 
@@ -22,13 +15,45 @@ if (Astro.request.method === "POST") {
             const descripcion = data.get("descripcion")?.toString() || "";
             const fecha = new Date(data.get("fecha")?.toString() || "");
             const lugar = data.get("lugar")?.toString() || "";
-            const precio = parseFloat(data.get("precio")?.toString() || "0");
+            const categoria = data.get("categoria")?.toString() || "";
             const imagenUrl = data.get("imagenUrl")?.toString() || "";
+            
+            const boleto_nombres = data.get("boleto_nombres")?.toString() || "General";
+            const boleto_precios = data.get("boleto_precios")?.toString() || "0";
 
-            await prisma.evento.create({
-                data: { titulo, descripcion, fecha, lugar, precio, imagenUrl, activo: true }
+            const evento = await prisma.evento.create({
+                data: { titulo, descripcion, fecha, lugar, categoria, imagenUrl, activo: true }
             });
+            
+            const nombres = boleto_nombres.split(',').map(n => n.trim());
+            const precios = boleto_precios.split(',').map(p => parseFloat(p.trim()) || 0);
+            
+            for (let i = 0; i < nombres.length; i++) {
+                await prisma.tipoBoleto.create({
+                    data: {
+                        evento_id: evento.id,
+                        nombre: nombres[i] || 'General',
+                        precio: precios[i] !== undefined ? precios[i] : (precios[0] || 0)
+                    }
+                });
+            }
+            
             mensaje = "Evento creado exitosamente.";
+        } else if (action === "edit") {
+            const id = parseInt(data.get("id")?.toString() || "0");
+            const titulo = data.get("titulo")?.toString() || "";
+            const descripcion = data.get("descripcion")?.toString() || "";
+            const fecha = new Date(data.get("fecha")?.toString() || "");
+            const lugar = data.get("lugar")?.toString() || "";
+            const categoria = data.get("categoria")?.toString() || "";
+            const imagenUrl = data.get("imagenUrl")?.toString() || "";
+            
+            await prisma.evento.update({
+                where: { id },
+                data: { titulo, descripcion, fecha, lugar, categoria, imagenUrl }
+            });
+            
+            mensaje = "Evento actualizado exitosamente.";
         } else if (action === "toggle") {
             const id = parseInt(data.get("id")?.toString() || "0");
             const activo = data.get("activo") === "true";
@@ -50,87 +75,6 @@ const eventos = await prisma.evento.findMany({
 });
 ---
 
-<Layout>
-    <Header />
-    <main class="pt-32 pb-20 min-h-screen bg-gray-50 dark:bg-[#0a0a0e]">
-        <div class="px-6 mx-auto max-w-7xl">
-            <div class="flex justify-between items-center mb-8 flex-wrap gap-4">
-                <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white">Administración de Eventos</h1>
-                <a href="/perfil" class="px-4 py-2 bg-purple-100 text-purple-700 dark:bg-purple-600/20 dark:text-purple-400 font-bold rounded-xl transition hover:bg-purple-200 dark:hover:bg-purple-600/40">&larr; Volver al Perfil</a>
-            </div>
-            
-            {mensaje && (
-                <div class="p-4 mb-8 text-sm text-green-800 bg-green-100 rounded-lg dark:bg-green-900/30 dark:text-green-400">
-                    {mensaje}
-                </div>
-            )}
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-                <!-- Formulario Crear Evento -->
-                <div class="bg-white dark:bg-[#12121a] p-8 rounded-2xl shadow-sm border border-gray-200 dark:border-white/5">
-                    <h2 class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Crear Nuevo Evento</h2>
-                    <form method="POST" class="space-y-4">
-                        <input type="hidden" name="action" value="create" />
-                        <div>
-                            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Título</label>
-                            <input type="text" name="titulo" required class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0" />
-                        </div>
-                        <div>
-                            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Descripción</label>
-                            <textarea name="descripcion" required class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0"></textarea>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Fecha y Hora</label>
-                                <input type="datetime-local" name="fecha" required class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0" />
-                            </div>
-                            <div>
-                                <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Precio ($)</label>
-                                <input type="number" step="0.01" name="precio" required class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0" />
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">Lugar</label>
-                            <input type="text" name="lugar" required class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0" />
-                        </div>
-                        <div>
-                            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">URL de Imagen (Opcional)</label>
-                            <input type="url" name="imagenUrl" class="w-full px-4 py-2 bg-gray-100 border-transparent rounded-lg dark:bg-[#1a1a24] dark:text-white focus:border-purple-500 focus:ring-0" />
-                        </div>
-                        <button type="submit" class="w-full px-4 py-3 font-bold text-white transition bg-purple-600 rounded-lg hover:bg-purple-700">Guardar Evento</button>
-                    </form>
-                </div>
-
-                <!-- Lista de Eventos -->
-                <div>
-                    <h2 class="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Eventos Registrados</h2>
-                    <div class="space-y-4">
-                        {eventos.map(evento => (
-                            <div class="flex items-center justify-between p-4 bg-white dark:bg-[#12121a] rounded-xl border border-gray-200 dark:border-white/5">
-                                <div>
-                                    <h3 class="font-bold text-gray-900 dark:text-white">{evento.titulo}</h3>
-                                    <p class="text-sm text-gray-500 dark:text-gray-400">{evento.fecha.toLocaleDateString()} - {evento.lugar}</p>
-                                    <span class={`inline-block mt-1 text-xs px-2 py-1 rounded-full ${evento.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                                        {evento.activo ? 'Activo' : 'Inactivo'}
-                                    </span>
-                                </div>
-                                <form method="POST">
-                                    <input type="hidden" name="action" value="toggle" />
-                                    <input type="hidden" name="id" value={evento.id.toString()} />
-                                    <input type="hidden" name="activo" value={evento.activo ? "true" : "false"} />
-                                    <button type="submit" class={`px-4 py-2 text-sm font-medium text-white rounded-lg transition ${evento.activo ? 'bg-red-500 hover:bg-red-600' : 'bg-green-500 hover:bg-green-600'}`}>
-                                        {evento.activo ? 'Desactivar' : 'Activar'}
-                                    </button>
-                                </form>
-                            </div>
-                        ))}
-                        {eventos.length === 0 && (
-                            <p class="text-gray-500 dark:text-gray-400">No hay eventos registrados.</p>
-                        )}
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
-    <Footer />
-</Layout>
+<AdminLayout title="Administración de Eventos - TicketNow">
+    <EventosManager eventos={eventos} mensaje={mensaje} />
+</AdminLayout>

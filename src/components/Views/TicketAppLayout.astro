@@ -1,0 +1,237 @@
+---
+import PlanCard from '../PlanCard/PlanCard.astro';
+---
+<section id="app-workspace" class="block px-6 mx-auto transition-all duration-500 opacity-100 max-w-7xl">
+  
+  <div class="mb-12 text-center">
+    <div class="inline-flex bg-gray-200 dark:bg-[#1a1a24] p-1 rounded-full border border-gray-300 dark:border-white/5 shadow-inner">
+        <button id="tab-servicios" class="bg-purple-600 text-white px-6 py-2.5 rounded-full text-xs font-bold transition-all shadow-md">
+            💼 Servicios (Gratis y Pago)
+        </button>
+        <button id="tab-promociones" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white px-6 py-2.5 rounded-full text-xs font-bold transition-all">
+            🎁 Promociones y Descuentos
+        </button>
+    </div>
+  </div>
+
+  <div id="panel-servicios" class="block space-y-12">
+      <div class="grid items-stretch grid-cols-1 gap-8 lg:grid-cols-3">
+          
+          <div class="lg:col-span-2 bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 p-6 md:p-8 rounded-3xl shadow-sm flex flex-col h-full">
+              <div class="mb-4">
+                  <span class="text-[10px] bg-green-100 text-green-700 dark:bg-green-500/10 dark:text-green-400 font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider">Gratis / Comunidad</span>
+                  <h3 class="mt-2 text-xl font-bold text-gray-900 dark:text-white">Comunidad CarPool</h3>
+                  <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Coordina traslados y comparte gastos con fans validados de forma directa.</p>
+              </div>
+              <div class="bg-gray-50 dark:bg-[#0a0a0e] rounded-xl p-4 border border-gray-200 dark:border-white/10 flex flex-col grow h-48">
+                  <div id="chat-box" class="pr-2 space-y-2 overflow-y-auto text-xs grow" style="scrollbar-width: thin;">
+                      <div class="bg-white dark:bg-[#12121a] p-2.5 rounded-xl border border-gray-100 dark:border-white/5"><span class="block font-bold text-purple-600">Mateo S.</span>Tengo 2 cupos saliendo desde Cumbayá para Coldplay, compartimos el parking.</div>
+                  </div>
+                  <div class="flex gap-2 pt-2 mt-3 border-t border-gray-200 dark:border-white/5">
+                      <input type="text" id="chat-msg-input" placeholder="Escribe los detalles de tu viaje..." class="grow bg-white dark:bg-[#12121a] border border-gray-300 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-gray-900 dark:text-white focus:outline-none focus:border-purple-500">
+                      <button id="chat-msg-btn" class="px-4 text-xs font-bold text-white transition bg-purple-600 hover:bg-purple-700 rounded-xl">Enviar</button>
+                  </div>
+              </div>
+          </div>
+
+          <div class="lg:col-span-1">
+              <PlanCard titulo="Pase Parqueadero Seguro" precio="$12.00" periodo="" descripcion="Reserva un espacio numerado exclusivo vigilado por cámaras de seguridad a pasos del recinto." beneficios={["Lugar numerado garantizado","Cámaras de vigilancia 24h","Ingreso inmediato por código QR"]} esProductoUnico={true} />
+          </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+          <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 p-6 rounded-2xl flex gap-4 items-center">
+              <div class="flex items-center justify-center w-12 h-12 text-xl text-purple-600 bg-purple-100 rounded-xl dark:bg-purple-600/20 dark:text-purple-400 shrink-0">📅</div>
+              <div>
+                  <span class="text-[9px] bg-green-100 text-green-700 dark:bg-green-500/10 dark:text-green-400 px-2 py-0.5 rounded font-bold uppercase">Gratis</span>
+                  <h4 class="mt-1 font-bold text-gray-900 dark:text-white">Monitoreo de Fechas e Info</h4>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Consulta mapas de localidades, cronogramas de apertura y restricciones de objetos sin costos.</p>
+              </div>
+          </div>
+          <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 p-6 rounded-2xl flex gap-4 items-center relative overflow-hidden">
+              <div class="flex items-center justify-center w-12 h-12 text-xl text-yellow-700 bg-yellow-100 rounded-xl dark:bg-yellow-500/10 dark:text-yellow-400 shrink-0">🪪</div>
+              <div class="grow0">
+                  <span class="text-[9px] bg-purple-100 text-purple-700 dark:bg-purple-600/20 px-2 py-0.5 rounded font-bold uppercase">Suscripción</span>
+                  <h4 class="mt-1 font-bold text-gray-900 dark:text-white">Pase Digital Holográfico NFC</h4>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Acceso sin filas mediante tecnología Tap-to-Enter y lounges exclusivos de patrocinadores.</p>
+              </div>
+              <button class="absolute px-3 py-2 text-xs font-bold text-white bg-purple-600 rounded-lg right-4 btn-comprar-app-direct" data-item="Digital-Card-NFC" data-price="25.00">$25.00</button>
+          </div>
+      </div>
+  </div>
+
+  <div id="panel-promociones" class="hidden space-y-8 animate-slide-up">
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+          
+          <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 p-6 rounded-2xl flex gap-4 items-center shadow-sm">
+              <div class="flex items-center justify-center text-2xl rounded-full w-14 h-14 bg-amber-500/10 text-amber-500 shrink-0">🍿</div>
+              <div>
+                  <div class="flex items-center gap-2"><span class="text-[9px] bg-green-100 text-green-700 dark:bg-green-500/10 dark:text-green-400 px-2 py-0.5 rounded font-bold uppercase">Gratis</span></div>
+                  <h4 class="mt-1 font-bold text-gray-900 dark:text-white">Cupones de Marcas Invitadas</h4>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Obtén 2x1 en Cinemark o Supercines y descuentos en restaurantes aliados presentando cualquier ticket.</p>
+              </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 p-6 rounded-2xl flex gap-4 items-center shadow-sm">
+              <div class="flex items-center justify-center text-2xl text-red-500 rounded-full w-14 h-14 bg-red-500/10 shrink-0">💳</div>
+              <div>
+                  <div class="flex items-center gap-2"><span class="text-[9px] bg-green-100 text-green-700 dark:bg-green-500/10 dark:text-green-400 px-2 py-0.5 rounded font-bold uppercase">Gratis</span></div>
+                  <h4 class="mt-1 font-bold text-gray-900 dark:text-white">Alianzas Bancarias (Pichincha/Produbanco)</h4>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Disfruta de hasta 10% de descuento directo y difiere tus compras hasta 6 meses sin intereses.</p>
+              </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 p-6 rounded-2xl flex gap-4 items-center shadow-sm relative">
+              <div class="flex items-center justify-center text-2xl text-blue-500 rounded-full w-14 h-14 bg-blue-500/10 shrink-0">🚌</div>
+              <div class="pr-20">
+                  <div class="flex items-center gap-2"><span class="text-[9px] bg-purple-100 text-purple-700 dark:bg-purple-600/20 px-2 py-0.5 rounded font-bold uppercase">Suscripción</span></div>
+                  <h4 class="mt-1 font-bold text-gray-900 dark:text-white">Paquete de Transporte Conectado</h4>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Viajes ida y vuelta directos en buses climatizados privados desde Guayaquil, Cuenca o Ambato al concierto.</p>
+              </div>
+              <button class="absolute px-3 py-2 text-xs font-bold text-white bg-purple-600 rounded-lg right-4 btn-comprar-app-direct" data-item="Paquete-Transporte-Bus" data-price="35.00">Unirse</button>
+          </div>
+
+          <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 p-6 rounded-2xl flex gap-4 items-center shadow-sm">
+              <div class="flex items-center justify-center text-2xl text-purple-500 rounded-full w-14 h-14 bg-purple-500/10 shrink-0">⭐</div>
+              <div>
+                  <div class="flex items-center gap-2"><span class="text-[9px] bg-purple-100 text-purple-700 dark:bg-purple-600/20 px-2 py-0.5 rounded font-bold uppercase">Suscripción</span></div>
+                  <h4 class="mt-1 font-bold text-gray-900 dark:text-white">Descuentos Cruzados de Membresía</h4>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Accede a rebajas del 15% en barras seleccionadas del evento y coleccionables oficiales de la tienda de mercancía.</p>
+              </div>
+          </div>
+
+      </div>
+  </div>
+
+</section>
+<script>
+  const setupSuiteApp = () => {
+    // Componentes del Workspace
+    const workspace = document.getElementById('app-workspace');
+    const btnPlanesYAdquirir = document.querySelectorAll('.btn-comprar-app-direct');
+    
+    // Selectores de Pestañas Internas
+    const tabServicios = document.getElementById('tab-servicios');
+    const tabPromociones = document.getElementById('tab-promociones');
+    const panelServicios = document.getElementById('panel-servicios');
+    const panelPromociones = document.getElementById('panel-promociones');
+
+    // Escuchar las compras de planes del Gateway para agregarlos al carrito
+    btnPlanesYAdquirir.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const plan = btn.getAttribute('data-plan') || btn.getAttribute('data-item') || 'Plan VIP';
+            const price = parseFloat(btn.getAttribute('data-price') || '0');
+            const type = btn.getAttribute('data-type') || 'membresia';
+
+            const item = {
+                id: plan.toLowerCase().replace(/\s+/g, '-'),
+                title: plan,
+                price: price,
+                category: type === 'mercancia' ? 'Pase / Accesorio' : 'Membresía VIP',
+                type: type,
+                quantity: 1
+            };
+
+            let cart = JSON.parse(localStorage.getItem('ticketnow_cart') || '[]');
+            const existingIndex = cart.findIndex((i: any) => i.id === item.id);
+            if (existingIndex > -1) cart[existingIndex].quantity += 1;
+            else cart.push(item);
+            localStorage.setItem('ticketnow_cart', JSON.stringify(cart));
+
+            const rect = btn.getBoundingClientRect();
+            document.dispatchEvent(new CustomEvent('itemAddedToCart', {
+                detail: { startX: rect.left + rect.width/2, startY: rect.top + rect.height/2, title: plan, bgClass: 'from-amber-400 to-purple-700' }
+            }));
+
+            if (type === 'membresia' || btn.classList.contains('btn-comprar-app-direct')) {
+                setTimeout(() => window.location.href = '/carrito', 500);
+            }
+        });
+    });
+
+    // Control de Navegación por Pestañas (Tabs)
+    const activeClass = "bg-purple-600 text-white px-6 py-2.5 rounded-full text-xs font-bold transition-all shadow-md";
+    const inactiveClass = "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white px-6 py-2.5 rounded-full text-xs font-bold transition-all";
+
+    tabServicios?.addEventListener('click', () => {
+        tabServicios.className = activeClass; tabPromociones!.className = inactiveClass;
+        panelServicios!.classList.remove('hidden'); panelServicios!.classList.add('block');
+        panelPromociones!.classList.remove('block'); panelPromociones!.classList.add('hidden');
+    });
+
+    tabPromociones?.addEventListener('click', () => {
+        tabPromociones.className = activeClass; tabServicios!.className = inactiveClass;
+        panelPromociones!.classList.remove('hidden'); panelPromociones!.classList.add('block');
+        panelServicios!.classList.remove('block'); panelServicios!.classList.add('hidden');
+    });
+
+    // Lógica Funcional del Chat de CarPool
+    const chatInput = document.getElementById('chat-msg-input') as HTMLInputElement | null;
+    const chatSend = document.getElementById('chat-msg-btn');
+    const chatBox = document.getElementById('chat-box');
+
+    const renderMessage = (msg: any, isMine: boolean) => {
+        const msgEl = document.createElement('div');
+        if (isMine) {
+            msgEl.className = 'bg-purple-600 text-white p-2.5 rounded-xl border border-transparent self-end ml-auto text-right max-w-xs';
+            msgEl.innerHTML = `<span class="block text-xs font-bold text-purple-200">Tú</span>${msg.mensaje}`;
+        } else {
+            msgEl.className = 'bg-white dark:bg-[#12121a] p-2.5 rounded-xl border border-gray-100 dark:border-white/5 mr-auto max-w-xs';
+            msgEl.innerHTML = `<span class="block text-xs font-bold text-purple-600">${msg.usuario?.username || 'Usuario'}</span>${msg.mensaje}`;
+        }
+        chatBox?.appendChild(msgEl);
+    };
+
+    const loadChat = async () => {
+        if (!chatBox) return;
+        try {
+            const res = await fetch('/api/chat');
+            const data = await res.json();
+            chatBox.innerHTML = '';
+            data.forEach((msg: any) => {
+                renderMessage(msg, msg.isMine);
+            });
+            chatBox.scrollTop = chatBox.scrollHeight;
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
+    const enviarMensajeChat = async () => {
+        if (!chatInput || !chatInput.value.trim() || !chatBox) return;
+        const mensaje = chatInput.value.trim();
+        chatInput.value = '';
+        
+        // Optimistic UI update
+        renderMessage({ mensaje: mensaje }, true);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+            await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mensaje })
+            });
+            loadChat();
+        } catch(err) {
+            console.error(err);
+        }
+    };
+
+    chatSend?.addEventListener('click', enviarMensajeChat);
+    chatInput?.addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Enter') enviarMensajeChat(); });
+
+    if (document.getElementById('app-workspace')) {
+        loadChat();
+        setInterval(loadChat, 5000); // Poll every 5s
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', setupSuiteApp);
+</script>
+
+<style>
+    .animate-slide-up { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    #chat-box { display: flex; flex-direction: column; gap: 8px; }
+</style>

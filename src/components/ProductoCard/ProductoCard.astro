@@ -14,89 +14,79 @@ const { categoria, titulo, precio, descripcion, tallas, colores, inventario, ima
 const isTotalAgotado = inventario && inventario.length > 0 ? inventario.reduce((acc, i) => acc + i.stock, 0) === 0 : false;
 ---
 
-<div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 rounded-3xl overflow-hidden shadow-sm dark:shadow-none hover:border-purple-500/30 dark:hover:border-purple-500/30 transition-all duration-300 flex flex-col h-105 group product-card">
-  <div class="h-64 bg-linear-to-tr from-purple-900/40 to-indigo-900/40 dark:from-purple-900/20 dark:to-indigo-950/40 relative flex items-center justify-center overflow-hidden">
-    {imagenUrl ? (
-      <img src={imagenUrl} alt={titulo} class={`absolute inset-0 w-full h-full object-contain p-4 group-hover:scale-105 transition-transform duration-500 ${isTotalAgotado ? 'grayscale opacity-60' : ''}`} />
-    ) : (
-      <div class="absolute inset-0 bg-purple-600/5 group-hover:scale-105 transition-transform duration-500"></div>
-    )}
-    <span class="text-xs font-bold tracking-widest text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-600/20 px-3 py-1 rounded-full absolute top-4 left-4 uppercase z-10">
-      {categoria}
-    </span>
-    {isTotalAgotado && (
-      <div class="absolute inset-0 bg-black/50 flex items-center justify-center z-20">
-        <span class="bg-red-600 text-white font-black text-xl px-4 py-2 border-2 border-red-800 rounded uppercase tracking-widest transform -rotate-12">AGOTADO</span>
-      </div>
-    )}
-  </div>
-
-  <div class="p-6 flex flex-col grow">
-    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
-      {titulo}
-    </h3>
-    <p class="text-purple-600 dark:text-yellow-400 font-extrabold text-2xl mb-3">
-      {precio}
-    </p>
-    <p class="text-gray-600 dark:text-gray-400 text-sm mb-6 leading-relaxed grow">
-      {descripcion}
-    </p>
-
-    <div class="space-y-4 border-t border-gray-100 dark:border-white/5 pt-4 mb-6">
-      {tallas.length > 0 && (
-        <div>
-          <span class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Talla</span>
-          <div class="flex gap-2 flex-wrap talla-container">
-            {tallas.map((talla) => {
-              const inv = inventario?.find(i => i.talla === talla);
-              const stock = inv ? inv.stock : (inventario && inventario.length > 0 ? 0 : 10);
-              const isAgotado = stock === 0;
-
-              return (
-                <button 
-                  class={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-colors btn-talla ${isAgotado ? 'opacity-50 cursor-not-allowed border-gray-300 bg-gray-100 text-gray-400 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-500' : 'border-gray-300 dark:border-white/10 bg-gray-50 dark:bg-[#1a1a24] text-gray-700 dark:text-gray-300 hover:border-purple-500'}`}
-                  disabled={isAgotado}
-                  data-stock={stock}
-                  data-talla={talla}
-                >
-                  {talla} {isAgotado && '(Agotado)'}
-                </button>
-              );
-            })}
-          </div>
-          <div class="stock-warning hidden text-xs font-bold mt-2"></div>
-        </div>
-      )}
-
-      {colores.length > 0 && (
-        <div>
-          <span class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Color</span>
-          <div class="flex gap-3 color-container">
-            {colores.map((color) => (
-              <button 
-                class="w-6 h-6 rounded-full border-2 border-transparent hover:scale-110 transition-transform focus:outline-none btn-color relative" 
-                style={`background-color: ${color};`}
-                title={color}
-              >
-                <span class="sr-only">{color}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+<div class="group relative bg-white dark:bg-[#12121a] rounded-3xl overflow-hidden shadow-sm dark:shadow-none border border-gray-200 dark:border-white/5 hover:border-purple-500/30 transition-all duration-300 flex flex-col p-6 w-full h-full product-card">
+    
+    <div class="absolute top-8 left-8 z-10 flex gap-2">
+        <span class="px-3 py-1 bg-gray-100 dark:bg-[#1a1a24] text-gray-600 dark:text-gray-400 text-[10px] font-bold rounded-full border border-gray-200 dark:border-white/10 uppercase tracking-wider">
+            {categoria}
+        </span>
+    </div>
+    
+    <div class="w-full h-48 bg-gray-100 dark:bg-[#0a0a0e] rounded-2xl mb-6 flex items-center justify-center relative overflow-hidden">
+        {imagenUrl ? (
+            <img src={imagenUrl} alt={titulo} class={`object-contain p-4 w-full h-full transition-transform duration-500 group-hover:scale-110 ${isTotalAgotado ? 'grayscale opacity-60' : ''}`} />
+        ) : (
+            <img src="https://images.unsplash.com/photo-1555529771-835f59bfc50c?w=800" alt="TicketNow Merch" class={`object-cover w-full h-full transition-transform duration-500 group-hover:scale-110 ${isTotalAgotado ? 'grayscale opacity-60' : ''}`} />
+        )}
+        
+        {isTotalAgotado && (
+            <div class="absolute inset-0 bg-black/50 flex items-center justify-center z-20">
+                <span class="bg-red-600 text-white font-black text-xl px-4 py-2 border-2 border-red-800 rounded uppercase tracking-widest transform -rotate-12">AGOTADO</span>
+            </div>
+        )}
     </div>
 
-    <button 
-        class={`w-full font-bold py-3 rounded-xl transition shadow-lg btn-add-cart ${isTotalAgotado ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 cursor-not-allowed shadow-none' : 'bg-purple-600 hover:bg-purple-700 text-white shadow-purple-600/10'}`}
-        data-id={titulo.toLowerCase().replace(/\s+/g, '-')}
-        data-title={titulo}
-        data-price={precio.replace('$', '')}
-        data-category={categoria}
-        disabled={isTotalAgotado}
-    >
-        {isTotalAgotado ? 'Agotado' : 'Agregar al carrito'}
-    </button>
-  </div>
+    <div class="flex flex-col flex-grow">
+        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2 leading-tight">{titulo}</h3>
+        <p class="text-gray-500 dark:text-gray-400 text-sm mb-4 line-clamp-2">{descripcion}</p>
+        
+        <div class="mt-auto">
+            {inventario && inventario.reduce((acc, i) => acc + i.stock, 0) > 0 && inventario.reduce((acc, i) => acc + i.stock, 0) < 5 && (
+                <div class="bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-400 text-xs font-bold px-3 py-1.5 rounded-lg mb-3 flex items-center gap-2 border border-orange-200 dark:border-orange-800/50">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    ATENCIÓN, SOLO QUEDAN {inventario.reduce((acc, i) => acc + i.stock, 0)} RESTANTES
+                </div>
+            )}
+            
+            <div class="flex flex-col gap-2 mb-4">
+                <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Tallas Disponibles:</span>
+                <div class="flex flex-wrap gap-2 talla-container">
+                    {tallas.length > 0 ? (
+                        tallas.map((talla) => {
+                            const inv = inventario?.find(i => i.talla === talla);
+                            const stock = inv ? inv.stock : (inventario && inventario.length > 0 ? 0 : 10);
+                            const isAgotado = stock === 0;
+                            return (
+                                <label class="cursor-pointer relative group">
+                                    <input type="radio" name={`talla_${titulo.replace(/\s+/g, '')}`} value={talla} class="peer sr-only btn-talla" disabled={isAgotado} data-stock={stock} data-talla={talla} />
+                                    <span class={`flex items-center justify-center px-3 py-1.5 min-w-[2.5rem] bg-gray-100 dark:bg-white/5 text-gray-700 dark:text-gray-300 rounded border border-gray-200 dark:border-white/10 text-xs font-bold transition-all ${!isAgotado ? 'peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600 hover:border-purple-400' : 'opacity-40 cursor-not-allowed'}`}>
+                                        {talla}
+                                    </span>
+                                </label>
+                            );
+                        })
+                    ) : (
+                        <span class="text-xs text-gray-500">Única</span>
+                    )}
+                </div>
+                <div class="stock-warning hidden text-xs font-bold mt-2"></div>
+            </div>
+            
+            <div class="flex items-center justify-between mt-4">
+                <span class="text-2xl font-black text-gray-900 dark:text-white">{precio}</span>
+                <button 
+                    class={`btn-add-cart w-10 h-10 rounded-full flex items-center justify-center transition ${isTotalAgotado ? 'bg-gray-300 dark:bg-gray-700 cursor-not-allowed' : 'bg-gray-900 dark:bg-white text-white dark:text-black hover:bg-purple-600 dark:hover:bg-purple-400 hover:text-white dark:hover:text-white shadow-md hover:shadow-lg hover:shadow-purple-500/30 transform hover:-translate-y-1'}`}
+                    data-id={titulo.toLowerCase().replace(/\s+/g, '-')}
+                    data-title={titulo}
+                    data-price={precio.replace('$', '')}
+                    data-category={categoria}
+                    disabled={isTotalAgotado}
+                >
+                    <svg class="w-5 h-5 icon-cart" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -105,22 +95,15 @@ const isTotalAgotado = inventario && inventario.length > 0 ? inventario.reduce((
     const cards = document.querySelectorAll('.product-card');
 
     cards.forEach(card => {
-      const tallas = card.querySelectorAll('.btn-talla');
-      const colores = card.querySelectorAll('.btn-color');
+      const tallas = card.querySelectorAll('.btn-talla') as NodeListOf<HTMLInputElement>;
       const btnCart = card.querySelector('.btn-add-cart') as HTMLButtonElement | null;
-
       const stockWarning = card.querySelector('.stock-warning') as HTMLElement | null;
 
-      // Interacción de Tallas
-      tallas.forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (btn.hasAttribute('disabled')) return;
-          
-          tallas.forEach(t => t.classList.remove('border-purple-600', 'bg-purple-50', 'dark:bg-purple-950/30', 'text-purple-600'));
-          btn.classList.add('border-purple-600', 'bg-purple-50', 'dark:bg-purple-950/30', 'text-purple-600');
-          
+      // Interacción de Tallas con Radio Buttons para actualizar el stock warning
+      tallas.forEach(radio => {
+        radio.addEventListener('change', () => {
           if (stockWarning) {
-            const stockStr = btn.getAttribute('data-stock');
+            const stockStr = radio.getAttribute('data-stock');
             if (stockStr) {
                 const stock = parseInt(stockStr);
                 if (stock > 0 && stock < 5) {
@@ -139,24 +122,34 @@ const isTotalAgotado = inventario && inventario.length > 0 ? inventario.reduce((
         });
       });
 
-      // Interacción de Colores
-      colores.forEach(btn => {
-        btn.addEventListener('click', () => {
-          colores.forEach(c => c.classList.remove('border-purple-600', 'scale-110'));
-          btn.classList.add('border-purple-600', 'scale-110');
-        });
-      });
-      // Reemplaza el bloque btnCart?.addEventListener... dentro de tu script por este:
       btnCart?.addEventListener('click', () => {
-        const originalText = btnCart.textContent || 'Agregar al carrito';
-        btnCart.textContent = 'Comprobando stock...';
+        const btnHtml = btnCart.innerHTML;
+        btnCart.innerHTML = '<svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
         btnCart.disabled = true;
 
         setTimeout(() => {
+          // Obtener talla seleccionada si hay opciones
+          let selectedTalla = null;
+          if (tallas.length > 0) {
+              if (tallas.length === 1) {
+                  selectedTalla = tallas[0].value;
+              } else {
+                  const checked = Array.from(tallas).find(r => r.checked);
+                  if (!checked) {
+                      alert('Por favor, selecciona una talla antes de añadir al carrito.');
+                      btnCart.innerHTML = btnHtml;
+                      btnCart.disabled = false;
+                      return;
+                  }
+                  selectedTalla = checked.value;
+              }
+          }
+
           // Guardar en el carrito global
           const item = {
             id: btnCart.getAttribute('data-id'),
-            title: btnCart.getAttribute('data-title'),
+            talla: selectedTalla,
+            title: btnCart.getAttribute('data-title') + (selectedTalla ? ` (Talla: ${selectedTalla})` : ''),
             price: parseFloat(btnCart.getAttribute('data-price') || '0'),
             category: btnCart.getAttribute('data-category'),
             type: 'mercancia',
@@ -164,7 +157,7 @@ const isTotalAgotado = inventario && inventario.length > 0 ? inventario.reduce((
           };
 
           let cart = JSON.parse(localStorage.getItem('ticketnow_cart') || '[]');
-          const existingIndex = cart.findIndex((i: any) => i.id === item.id);
+          const existingIndex = cart.findIndex((i: any) => i.id === item.id && i.talla === item.talla);
           if (existingIndex > -1) cart[existingIndex].quantity += 1;
           else cart.push(item);
           localStorage.setItem('ticketnow_cart', JSON.stringify(cart));
@@ -176,25 +169,21 @@ const isTotalAgotado = inventario && inventario.length > 0 ? inventario.reduce((
                   startX: rect.left + rect.width / 2,
                   startY: rect.top + rect.height / 2,
                   title: item.title,
-                  // Para la mercancía usamos un gradiente por defecto
-                  bgClass: 'from-indigo-800 to-purple-800' 
+                  bgClass: 'from-gray-800 to-black' 
               }
           }));
 
-          btnCart.textContent = '¡Agregado! ✅';
-          btnCart.classList.remove('bg-purple-600', 'hover:bg-purple-700');
-          btnCart.classList.add('bg-green-600');
+          btnCart.innerHTML = '<svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>';
 
           setTimeout(() => {
-            btnCart.textContent = originalText;
-            btnCart.classList.remove('bg-green-600');
-            btnCart.classList.add('bg-purple-600', 'hover:bg-purple-700');
+            btnCart.innerHTML = btnHtml;
             btnCart.disabled = false;
           }, 1500);
-        }, 800);
+        }, 500);
       });
     });
   };
 
-  document.addEventListener('DOMContentLoaded', setupProductCards);
+  document.addEventListener('astro:page-load', setupProductCards);
+  if (document.readyState === 'complete') setupProductCards();
 </script>

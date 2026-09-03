@@ -63,20 +63,20 @@ const mercanciaDestacada = mercanciaDB.map(m => ({
 
 <main class="pt-10 pb-20 transition-colors duration-300 bg-gray-50 dark:bg-[#0a0a0e]">
     
-    <section class="px-6 py-10 mx-auto max-w-7xl" id="como-funciona">
+    <section class="px-6 py-10 mx-auto max-w-7xl reveal" id="como-funciona">
         <h2 class="mb-10 text-3xl font-bold text-gray-900 dark:text-white">¿Cómo funciona?</h2>
         <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-            <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 p-8 rounded-2xl hover:border-purple-500/30 transition group shadow-sm dark:shadow-none">
+            <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 p-8 rounded-2xl hover:border-purple-500/30 transition group shadow-sm dark:shadow-none reveal reveal-delay-100">
                 <div class="flex items-center justify-center w-12 h-12 mb-6 text-lg font-bold text-purple-600 transition bg-purple-100 rounded-full dark:bg-purple-600/20 dark:text-purple-400 group-hover:bg-purple-600 group-hover:text-white">01</div>
                 <h3 class="mb-3 text-xl font-semibold text-gray-900 dark:text-white">Busca tu evento</h3>
                 <p class="text-sm leading-relaxed text-gray-600 dark:text-gray-400">Navega por nuestra cartelera o usa el buscador para encontrar tu concierto favorito.</p>
             </div>
-            <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 p-8 rounded-2xl hover:border-purple-500/30 transition group shadow-sm dark:shadow-none">
+            <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 p-8 rounded-2xl hover:border-purple-500/30 transition group shadow-sm dark:shadow-none reveal reveal-delay-200">
                 <div class="flex items-center justify-center w-12 h-12 mb-6 text-lg font-bold text-purple-600 transition bg-purple-100 rounded-full dark:bg-purple-600/20 dark:text-purple-400 group-hover:bg-purple-600 group-hover:text-white">02</div>
                 <h3 class="mb-3 text-xl font-semibold text-gray-900 dark:text-white">Paga de forma segura</h3>
                 <p class="text-sm leading-relaxed text-gray-600 dark:text-gray-400">Elige tus asientos y paga con tarjeta de crédito o débito a través de nuestra pasarela cifrada.</p>
             </div>
-            <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 p-8 rounded-2xl hover:border-purple-500/30 transition group shadow-sm dark:shadow-none">
+            <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 p-8 rounded-2xl hover:border-purple-500/30 transition group shadow-sm dark:shadow-none reveal reveal-delay-300">
                 <div class="flex items-center justify-center w-12 h-12 mb-6 text-lg font-bold text-purple-600 transition bg-purple-100 rounded-full dark:bg-purple-600/20 dark:text-purple-400 group-hover:bg-purple-600 group-hover:text-white">03</div>
                 <h3 class="mb-3 text-xl font-semibold text-gray-900 dark:text-white">Descarga al instante</h3>
                 <p class="text-sm leading-relaxed text-gray-600 dark:text-gray-400">Recibe tus boletos digitales en tu correo y guárdalos en tu wallet para el día del evento.</p>
@@ -84,7 +84,7 @@ const mercanciaDestacada = mercanciaDB.map(m => ({
         </div>
     </section>
 
-    <section class="px-6 py-10 mx-auto max-w-7xl" id="exp-eventos">
+    <section class="px-6 py-10 mx-auto max-w-7xl reveal" id="exp-eventos">
         <div class="flex items-end justify-between mb-10">
             <h2 class="text-3xl font-bold text-gray-900 dark:text-white">Eventos destacados</h2>
             <a href="/eventos" class="text-sm font-medium text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300">Ver todos</a>
@@ -97,11 +97,11 @@ const mercanciaDestacada = mercanciaDB.map(m => ({
         </div>
     </section>
 
-    <section class="px-6 py-10 mx-auto max-w-7xl">
+    <section class="px-6 py-10 mx-auto max-w-7xl reveal">
         <h2 class="mb-10 text-3xl font-bold text-gray-900 dark:text-white">Noticias y Novedades</h2>
         <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
             {noticiasRecientes.length > 0 ? noticiasRecientes.map(noticia => (
-            <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 p-6 rounded-2xl shadow-sm dark:shadow-none flex flex-col h-full">
+            <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 p-6 rounded-2xl shadow-sm dark:shadow-none flex flex-col h-full reveal reveal-delay-100">
                 {noticia.imagenUrl && (
                     <div class="w-full h-40 mb-4 rounded-xl overflow-hidden">
                         <img src={noticia.imagenUrl} alt={noticia.titulo} class="w-full h-full object-cover" />
@@ -118,7 +118,7 @@ const mercanciaDestacada = mercanciaDB.map(m => ({
         </div>
     </section>
 
-    <section class="px-6 py-10 mx-auto max-w-7xl" id="merch-destacada">
+    <section class="px-6 py-10 mx-auto max-w-7xl reveal" id="merch-destacada">
         <div class="flex items-end justify-between mb-10">
             <h2 class="text-3xl font-bold text-gray-900 dark:text-white">Mercancía oficial</h2>
             <a href="/tienda" class="text-sm font-medium text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300">Ver tienda</a>
@@ -131,7 +131,7 @@ const mercanciaDestacada = mercanciaDB.map(m => ({
         </div>
     </section>
 
-    <section id="suscripcion" class="px-6 py-10 mx-auto mb-10 max-w-7xl">
+    <section id="suscripcion" class="px-6 py-10 mx-auto mb-10 max-w-7xl reveal">
         <div class="bg-linear-to-r from-purple-50 to-white dark:from-[#1b0d40] dark:to-[#0a0618] rounded-4xl p-10 md:p-16 flex flex-col md:flex-row items-center justify-between border border-purple-200 dark:border-purple-900/50 relative overflow-hidden shadow-2xl shadow-purple-500/20 transform hover:-translate-y-2 transition-all duration-300">
             <div class="absolute top-0 right-0 w-1/2 h-full rounded-full bg-purple-600/5 dark:bg-purple-600/10 blur-3xl"></div>
             

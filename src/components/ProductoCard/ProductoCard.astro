@@ -17,7 +17,7 @@ const isTotalAgotado = inventario && inventario.length > 0 ? inventario.reduce((
 <div class="bg-white dark:bg-[#12121a] border border-gray-200 dark:border-white/5 rounded-3xl overflow-hidden shadow-sm dark:shadow-none hover:border-purple-500/30 dark:hover:border-purple-500/30 transition-all duration-300 flex flex-col h-105 group product-card">
   <div class="h-64 bg-linear-to-tr from-purple-900/40 to-indigo-900/40 dark:from-purple-900/20 dark:to-indigo-950/40 relative flex items-center justify-center overflow-hidden">
     {imagenUrl ? (
-      <img src={imagenUrl} alt={titulo} class={`absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${isTotalAgotado ? 'grayscale opacity-60' : ''}`} />
+      <img src={imagenUrl} alt={titulo} class={`absolute inset-0 w-full h-full object-contain p-4 group-hover:scale-105 transition-transform duration-500 ${isTotalAgotado ? 'grayscale opacity-60' : ''}`} />
     ) : (
       <div class="absolute inset-0 bg-purple-600/5 group-hover:scale-105 transition-transform duration-500"></div>
     )}

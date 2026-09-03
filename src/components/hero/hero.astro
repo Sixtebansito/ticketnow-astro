@@ -80,51 +80,12 @@ const { landing_gif } = Astro.props;
             videoInnerText.style.transform = `translateY(${(1 - innerTextProgress) * 20}px)`;
         });
     };
-    const setupSmoothScrollSlow = () => {
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(this: HTMLAnchorElement, e) {
-                e.preventDefault();
-                const targetId = this.getAttribute('href')?.substring(1);
-                if (!targetId) return;
-                
-                const target = document.getElementById(targetId);
-                if (!target) return;
-
-                const targetPosition = target.getBoundingClientRect().top + window.pageYOffset;
-                const startPosition = window.pageYOffset;
-                const distance = targetPosition - startPosition;
-                const duration = 1200; // 1.2s duration for slow cinematic scroll
-                let start: number | null = null;
-
-                // Cubic Bezier easing function (ease-in-out cubic)
-                const easeInOutCubic = (t: number, b: number, c: number, d: number) => {
-                    t /= d/2;
-                    if (t < 1) return c/2*t*t*t + b;
-                    t -= 2;
-                    return c/2*(t*t*t + 2) + b;
-                };
-
-                const animation = (currentTime: number) => {
-                    if (start === null) start = currentTime;
-                    const timeElapsed = currentTime - start;
-                    const run = easeInOutCubic(timeElapsed, startPosition, distance, duration);
-                    window.scrollTo(0, run);
-                    if (timeElapsed < duration) requestAnimationFrame(animation);
-                };
-
-                requestAnimationFrame(animation);
-            });
-        });
-    };
-    
-    // Ejecutar animaciones y utilidades de scroll en cada navegación SPA (ViewTransitions)
+    // Ejecutar animaciones en cada navegación SPA (ViewTransitions)
     document.addEventListener('astro:page-load', () => {
         initHeroAnimation();
-        setupSmoothScrollSlow();
     });
     
     if (document.readyState === 'complete') {
         initHeroAnimation();
-        setupSmoothScrollSlow();
     }
 </script>

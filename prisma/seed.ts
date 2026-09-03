@@ -1,5 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-const prisma = new PrismaClient();
+import { prisma } from '../src/lib/prisma.ts';
 
 async function main() {
   console.log('Seeding database...');
@@ -11,9 +10,9 @@ async function main() {
     create: {
       email: 'admin@ticketnow.com',
       username: 'admin',
-      passwordHash: 'admin123', // In a real app, hash this
+      password: 'admin123', // In a real app, hash this
       nombre: 'Administrador Principal',
-      esAdmin: true,
+      rol: 'admin',
       esVip: false
     }
   });

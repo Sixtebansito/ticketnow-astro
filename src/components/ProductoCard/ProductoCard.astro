@@ -14,31 +14,34 @@ const { categoria, titulo, precio, descripcion, tallas, colores, inventario, ima
 const isTotalAgotado = inventario && inventario.length > 0 ? inventario.reduce((acc, i) => acc + i.stock, 0) === 0 : false;
 ---
 
-<div class="group relative bg-white dark:bg-[#12121a] rounded-3xl overflow-hidden shadow-sm dark:shadow-none border border-gray-200 dark:border-white/5 hover:border-purple-500/30 transition-all duration-300 flex flex-col p-6 w-full h-full product-card">
+<div class="group relative bg-white dark:bg-[#12121a] rounded-[2rem] overflow-hidden shadow-md hover:shadow-2xl hover:shadow-purple-500/10 dark:shadow-none border border-gray-100 dark:border-white/5 hover:border-purple-500/30 transition-all duration-500 ease-out flex flex-col p-5 w-full h-full product-card hover:-translate-y-1">
     
     <div class="absolute top-8 left-8 z-10 flex gap-2">
-        <span class="px-3 py-1 bg-gray-100 dark:bg-[#1a1a24] text-gray-600 dark:text-gray-400 text-[10px] font-bold rounded-full border border-gray-200 dark:border-white/10 uppercase tracking-wider">
+        <span class="px-3 py-1.5 backdrop-blur-md bg-white/70 dark:bg-black/50 text-gray-800 dark:text-gray-200 text-[10px] font-bold rounded-full border border-white/40 dark:border-white/10 uppercase tracking-widest shadow-sm">
             {categoria}
         </span>
     </div>
     
-    <div class="w-full h-48 bg-gray-100 dark:bg-[#0a0a0e] rounded-2xl mb-6 flex items-center justify-center relative overflow-hidden">
+    <div class="w-full h-56 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-[#161622] dark:to-[#0a0a0e] rounded-3xl mb-6 flex items-center justify-center relative overflow-hidden group-hover:shadow-inner transition-colors duration-500">
         {imagenUrl ? (
-            <img src={imagenUrl} alt={titulo} class={`object-contain p-4 w-full h-full transition-transform duration-500 group-hover:scale-110 ${isTotalAgotado ? 'grayscale opacity-60' : ''}`} />
+            <img src={imagenUrl} alt={titulo} class={`object-contain p-6 w-full h-full transition-transform duration-700 ease-out group-hover:scale-110 drop-shadow-xl ${isTotalAgotado ? 'grayscale opacity-60' : ''}`} />
         ) : (
-            <img src="https://images.unsplash.com/photo-1555529771-835f59bfc50c?w=800" alt="TicketNow Merch" class={`object-cover w-full h-full transition-transform duration-500 group-hover:scale-110 ${isTotalAgotado ? 'grayscale opacity-60' : ''}`} />
+            <img src="https://images.unsplash.com/photo-1555529771-835f59bfc50c?w=800" alt="TicketNow Merch" class={`object-cover w-full h-full transition-transform duration-700 ease-out group-hover:scale-110 drop-shadow-xl ${isTotalAgotado ? 'grayscale opacity-60' : ''}`} />
         )}
         
+        {/* Subtle decorative glow behind image on hover */}
+        <div class="absolute inset-0 bg-purple-500/0 group-hover:bg-purple-500/5 dark:group-hover:bg-purple-500/10 transition-colors duration-500 rounded-3xl pointer-events-none"></div>
+
         {isTotalAgotado && (
-            <div class="absolute inset-0 bg-black/50 flex items-center justify-center z-20">
-                <span class="bg-red-600 text-white font-black text-xl px-4 py-2 border-2 border-red-800 rounded uppercase tracking-widest transform -rotate-12">AGOTADO</span>
+            <div class="absolute inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-20 rounded-3xl">
+                <span class="bg-red-600/90 text-white font-black text-xl px-6 py-2 border-2 border-red-500/50 rounded-xl uppercase tracking-widest transform -rotate-12 shadow-2xl backdrop-blur-md">AGOTADO</span>
             </div>
         )}
     </div>
 
-    <div class="flex flex-col flex-grow">
-        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2 leading-tight">{titulo}</h3>
-        <p class="text-gray-500 dark:text-gray-400 text-sm mb-4 line-clamp-2">{descripcion}</p>
+    <div class="flex flex-col flex-grow px-2">
+        <h3 class="text-xl font-extrabold text-gray-900 dark:text-white mb-2 leading-tight tracking-tight group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">{titulo}</h3>
+        <p class="text-gray-500 dark:text-gray-400 text-sm mb-5 line-clamp-2 leading-relaxed">{descripcion}</p>
         
         <div class="mt-auto">
             {inventario && inventario.reduce((acc, i) => acc + i.stock, 0) > 0 && inventario.reduce((acc, i) => acc + i.stock, 0) < 5 && (
@@ -59,7 +62,7 @@ const isTotalAgotado = inventario && inventario.length > 0 ? inventario.reduce((
                             return (
                                 <label class="cursor-pointer relative group">
                                     <input type="radio" name={`talla_${titulo.replace(/\s+/g, '')}`} value={talla} class="peer sr-only btn-talla" disabled={isAgotado} data-stock={stock} data-talla={talla} />
-                                    <span class={`flex items-center justify-center px-3 py-1.5 min-w-[2.5rem] bg-gray-100 dark:bg-white/5 text-gray-700 dark:text-gray-300 rounded border border-gray-200 dark:border-white/10 text-xs font-bold transition-all ${!isAgotado ? 'peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600 hover:border-purple-400' : 'opacity-40 cursor-not-allowed'}`}>
+                                    <span class={`flex items-center justify-center px-3 py-1.5 min-w-[2.5rem] bg-gray-50 dark:bg-white/5 text-gray-600 dark:text-gray-400 rounded-xl border border-gray-200 dark:border-white/10 text-xs font-bold transition-all duration-300 ${!isAgotado ? 'peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600 peer-checked:shadow-md peer-checked:shadow-purple-500/20 hover:border-purple-400 dark:hover:border-purple-500 hover:text-purple-600 dark:hover:text-purple-400' : 'opacity-40 cursor-not-allowed bg-gray-200 dark:bg-gray-800'}`}>
                                         {talla}
                                     </span>
                                 </label>
@@ -72,15 +75,16 @@ const isTotalAgotado = inventario && inventario.length > 0 ? inventario.reduce((
                 <div class="stock-warning hidden text-xs font-bold mt-2"></div>
             </div>
             
-            <div class="flex items-center justify-between mt-4">
-                <span class="text-2xl font-black text-gray-900 dark:text-white">{precio}</span>
+            <div class="flex items-center justify-between mt-6">
+                <span class="text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-300 group-hover:from-purple-600 group-hover:to-indigo-600 dark:group-hover:from-purple-400 dark:group-hover:to-indigo-400 transition-all duration-300">{precio}</span>
                 <button 
-                    class={`btn-add-cart w-10 h-10 rounded-full flex items-center justify-center transition ${isTotalAgotado ? 'bg-gray-300 dark:bg-gray-700 cursor-not-allowed' : 'bg-gray-900 dark:bg-white text-white dark:text-black hover:bg-purple-600 dark:hover:bg-purple-400 hover:text-white dark:hover:text-white shadow-md hover:shadow-lg hover:shadow-purple-500/30 transform hover:-translate-y-1'}`}
+                    class={`btn-add-cart w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-300 ${isTotalAgotado ? 'bg-gray-200 dark:bg-gray-800 text-gray-400 dark:text-gray-600 cursor-not-allowed' : 'bg-gray-900 dark:bg-white text-white dark:text-black hover:bg-gradient-to-r hover:from-purple-600 hover:to-indigo-600 dark:hover:from-purple-500 dark:hover:to-indigo-500 hover:text-white dark:hover:text-white shadow-md hover:shadow-xl hover:shadow-purple-500/30 transform group-hover:scale-110 active:scale-95'}`}
                     data-id={titulo.toLowerCase().replace(/\s+/g, '-')}
                     data-title={titulo}
                     data-price={precio.replace('$', '')}
                     data-category={categoria}
                     disabled={isTotalAgotado}
+                    aria-label="Agregar al carrito"
                 >
                     <svg class="w-5 h-5 icon-cart" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                 </button>

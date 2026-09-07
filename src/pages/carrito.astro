@@ -16,12 +16,12 @@ if (Astro.request.method === "POST") {
             const cart = JSON.parse(cartStr);
             
             if (cart.length > 0) {
-                const cookieId = Astro.cookies.get('userId')?.value;
-                if (!cookieId) {
+                const userId = Astro.locals.userId;
+                if (!userId) {
                     return Astro.redirect('/auth');
                 }
 
-                let usuario = await prisma.usuario.findUnique({ where: { id: parseInt(cookieId) } });
+                let usuario = await prisma.usuario.findUnique({ where: { id: userId } });
                 
                 if (!usuario) {
                     return Astro.redirect('/auth');

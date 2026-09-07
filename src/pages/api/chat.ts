@@ -1,10 +1,9 @@
 import type { APIRoute } from 'astro';
 import { prisma } from '../../lib/prisma';
 
-export const GET: APIRoute = async ({ cookies }) => {
+export const GET: APIRoute = async ({ locals }) => {
     try {
-        const userToken = cookies.get('userId')?.value;
-        const userId = userToken ? parseInt(userToken) : null;
+        const userId = locals.userId || null;
 
         const mensajes = await prisma.mensajeChat.findMany({
             take: 50,
@@ -33,10 +32,10 @@ export const GET: APIRoute = async ({ cookies }) => {
     }
 };
 
-export const POST: APIRoute = async ({ request, cookies }) => {
+export const POST: APIRoute = async ({ request, locals }) => {
     try {
-        const userToken = cookies.get('userId')?.value;
-        if (!userToken) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+        const userId = locals.userId;
+        if (!userId) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
 
         const body = await request.json();
         if (!body.mensaje) return new Response(JSON.stringify({ error: 'Mensaje requerido' }), { status: 400 });
@@ -44,7 +43,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         const newMsg = await prisma.mensajeChat.create({
             data: {
                 texto: body.mensaje,
-                usuarioId: parseInt(userToken)
+                usuarioId: userId
             }
         });
 

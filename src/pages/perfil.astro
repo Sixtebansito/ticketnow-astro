@@ -5,15 +5,15 @@ import Footer from '../components/footer/footer.astro';
 import PerfilUsuario from '../components/Views/PerfilUsuario.astro';
 import { prisma } from '../lib/prisma';
 
-const cookieId = Astro.cookies.get('userId')?.value;
+const userId = Astro.locals.userId;
 
-if (!cookieId) {
+if (!userId) {
     return Astro.redirect('/auth');
 }
 
 // Cargamos al usuario por defecto y sus pedidos (historial de compras)
 let usuario = await prisma.usuario.findUnique({
-    where: { id: parseInt(cookieId) },
+    where: { id: userId },
     include: {
         pedidos: {
             orderBy: { fecha: 'desc' },

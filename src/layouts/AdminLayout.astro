@@ -10,11 +10,7 @@ interface Props {
 
 const { title = "Panel de Administración - TicketNow" } = Astro.props;
 
-// Check auth and role
-const cookieId = Astro.cookies.get('userId')?.value;
-if (!cookieId) return Astro.redirect('/auth');
-const usuario = await prisma.usuario.findUnique({ where: { id: parseInt(cookieId) } });
-if (!usuario || usuario.rol !== 'admin') return Astro.redirect('/');
+// La validación de rutas /admin ahora es gestionada por src/middleware.ts
 
 // Enlaces del sidebar
 const sidebarLinks = [

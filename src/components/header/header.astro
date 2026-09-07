@@ -1,16 +1,6 @@
 ---
-import { prisma } from '../../lib/prisma';
-const cookieId = Astro.cookies.get('userId')?.value;
-let usuario = null;
-if (cookieId) {
-    try {
-        usuario = await prisma.usuario.findUnique({ where: { id: parseInt(cookieId) } });
-    } catch (e) {
-        console.error("Error fetching user in header:", e);
-    }
-}
-const isLogged = !!usuario;
-const isAdmin = usuario?.rol === 'admin';
+const isLogged = !!Astro.locals.userId;
+const isAdmin = Astro.locals.rol === 'admin';
 ---
 <header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-[#0a0a0e]/80 backdrop-blur-md border-b border-gray-200 dark:border-white/5 transition-colors duration-300">
     <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">

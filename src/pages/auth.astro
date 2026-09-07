@@ -3,49 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/header/header.astro';
 import Footer from '../components/footer/footer.astro';
 import AuthTabs from '../components/Auth/AuthTabs.astro';
-import crypto from 'node:crypto';
 import { prisma } from '../lib/prisma';
-
-function verifyPassword(hash: string, password: string): boolean {
-    if (hash.startsWith('pbkdf2:sha256:')) {
-        const parts = hash.split('$');
-        if (parts.length !== 3) return false;
-        
-        const methodParts = parts[0].split(':');
-        const iterations = parseInt(methodParts[2], 10);
-        const salt = parts[1];
-        const expectedHashHex = parts[2];
-        
-        try {
-            const hashBuffer = crypto.pbkdf2Sync(password, salt, iterations, 32, 'sha256');
-            return hashBuffer.toString('hex') === expectedHashHex;
-        } catch (e) {
-            return false;
-        }
-    }
-
-    if (hash.startsWith('scrypt:')) {
-        const parts = hash.split('$');
-        if (parts.length !== 3) return false;
-        
-        const methodParts = parts[0].split(':');
-        const N = parseInt(methodParts[1] || '32768', 10);
-        const r = parseInt(methodParts[2] || '8', 10);
-        const p = parseInt(methodParts[3] || '1', 10);
-        const salt = parts[1];
-        const expectedHashHex = parts[2];
-        
-        const dklen = expectedHashHex.length / 2;
-        try {
-            const hashBuffer = crypto.scryptSync(password, salt, dklen, { N, r, p, maxmem: 128 * 1024 * 1024 });
-            return hashBuffer.toString('hex') === expectedHashHex;
-        } catch (e) {
-            return false;
-        }
-    }
-
-    return hash === password;
-}
+import { hashPassword, verifyPassword, signToken } from '../lib/auth';
 
 let error = "";
 let success = "";
@@ -59,8 +18,9 @@ if (Astro.request.method === "POST") {
         if (action === "login") {
             const username = data.get("username")?.toString() || "";
             const user = await prisma.usuario.findUnique({ where: { username } });
-            if (user && verifyPassword(user.password, password)) {
-                Astro.cookies.set('userId', user.id.toString(), { path: '/' });
+            if (user && await verifyPassword(user.password, password)) {
+                const token = await signToken({ userId: user.id, rol: user.rol });
+                Astro.cookies.set('session', token, { path: '/', httpOnly: true, secure: true, sameSite: 'strict', maxAge: 60 * 60 * 24 * 7 });
                 return Astro.redirect('/perfil');
             } else {
                 error = "Credenciales incorrectas";
@@ -78,11 +38,13 @@ if (Astro.request.method === "POST") {
             } else if (existeUser) {
                 error = "El usuario ya está registrado";
             } else {
-                const isAdmin = email === 'admin@ticketnow.com' || email === 'admin@admin.com';
+                const hashedPassword = await hashPassword(password);
                 const newUser = await prisma.usuario.create({
-                    data: { nombre, username, email, password, rol: isAdmin ? "admin" : "cliente", esVip: isAdmin }
+                    data: { nombre, username, email, password: hashedPassword, rol: "cliente", esVip: false }
                 });
-                Astro.cookies.set('userId', newUser.id.toString(), { path: '/' });
+                
+                const token = await signToken({ userId: newUser.id, rol: newUser.rol });
+                Astro.cookies.set('session', token, { path: '/', httpOnly: true, secure: true, sameSite: 'strict', maxAge: 60 * 60 * 24 * 7 });
                 return Astro.redirect('/perfil');
             }
         }

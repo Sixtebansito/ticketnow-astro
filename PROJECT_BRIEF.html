@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Brief Integral del Proyecto: TicketNow</title>
+    <style>
+        body {
+            font-family: 'Arial', 'Calibri', sans-serif;
+            line-height: 1.6;
+            color: #202124;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #4c1d95;
+            font-size: 28pt;
+            border-bottom: 3px solid #7c3aed;
+            padding-bottom: 12px;
+            margin-bottom: 24px;
+        }
+        h2 {
+            color: #5b21b6;
+            font-size: 18pt;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 8px;
+            margin-top: 32px;
+        }
+        h3 {
+            color: #6d28d9;
+            font-size: 14pt;
+            margin-top: 20px;
+        }
+        p, li {
+            font-size: 11pt;
+            color: #374151;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 10.5pt;
+        }
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 10px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f3e8ff;
+            color: #4c1d95;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #faf5ff;
+        }
+        blockquote {
+            background: #f5f3ff;
+            border-left: 5px solid #7c3aed;
+            padding: 12px 18px;
+            margin: 15px 0;
+            font-style: italic;
+        }
+        code, pre {
+            background: #f1f5f9;
+            font-family: 'Consolas', 'Courier New', monospace;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 9.5pt;
+        }
+        pre {
+            padding: 15px;
+            overflow-x: auto;
+            border-left: 4px solid #6366f1;
+        }
+        .badge {
+            display: inline-block;
+            background: #e9d5ff;
+            color: #6b21a8;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 9pt;
+        }
+        .footer {
+            margin-top: 50px;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 15px;
+            font-size: 9pt;
+            color: #9ca3af;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📄 BRIEF INTEGRAL DEL PROYECTO: TICKETNOW</h1>
+
+    <div style="background-color: #f3f4f6; padding: 15px; border-radius: 8px; margin-bottom: 25px;">
+        <strong>Documento Ejecutivo y Técnico:</strong> Este informe describe de manera integral la plataforma digital <strong>TicketNow</strong>, cubriendo su modelo de negocio, arquitectura técnica, modelo de datos, catálogo de rutas, seguridad y roadmap evolutivo.
+    </div>
+
+    <h2>1. INFORMACIÓN GENERAL DEL PROYECTO</h2>
+    <table>
+        <tr>
+            <th style="width: 30%;">Campo</th>
+            <th>Detalle</th>
+        </tr>
+        <tr>
+            <td><strong>Nombre del Producto</strong></td>
+            <td><strong>TicketNow</strong> (Nombre de paquete npm: <code>cosmic-conjunction</code>)</td>
+        </tr>
+        <tr>
+            <td><strong>Versión Actual</strong></td>
+            <td><code>0.0.1</code> (SSR / Producción lista en Vercel)</td>
+        </tr>
+        <tr>
+            <td><strong>Tipo de Aplicación</strong></td>
+            <td>Plataforma Web Full-Stack de Boletería, E-Commerce, Membresías VIP y Comunidad</td>
+        </tr>
+        <tr>
+            <td><strong>Entorno de Ejecución</strong></td>
+            <td>Node.js <code>&gt;= 22.12.0</code></td>
+        </tr>
+        <tr>
+            <td><strong>Arquitectura</strong></td>
+            <td>Astro 5+ (Modo Server SSR) + Prisma ORM + PostgreSQL Serverless</td>
+        </tr>
+        <tr>
+            <td><strong>Base de Datos</strong></td>
+            <td>PostgreSQL Cloud Serverless en Neon Database</td>
+        </tr>
+        <tr>
+            <td><strong>Infraestructura / Host</strong></td>
+            <td>Vercel Serverless (Adaptador <code>@astrojs/vercel</code>)</td>
+        </tr>
+    </table>
+
+    <h2>2. RESUMEN EJECUTIVO (EXECUTIVE SUMMARY)</h2>
+    <p><strong>TicketNow</strong> es una solución digital integral de ticketing diseñada para eventos masivos y espectáculos musicales de alta demanda. Su objetivo es brindar una experiencia ágil, moderna y sin fricciones para la adquisición de entradas y productos asociados.</p>
+    
+    <p>La plataforma se compone de 4 ejes estratégicos:</p>
+    <ol>
+        <li><strong>Venta de Boletos en Tiempo Real:</strong> Sistema multitarifa (General, VIP, Platino) con desglose automático de comisiones de servicio (+10%).</li>
+        <li><strong>Tienda de Mercancía Oficial:</strong> Catálogo de moda y accesorios con inventario dinámico discriminado por tallas y colores.</li>
+        <li><strong>Ecosistema de Suscripciones VIP y Comunidad:</strong> Membresías recurrentes con beneficios de preventa, convenios bancarios y acceso a <em>TicketAPP</em> (chat en vivo para carpooling y transporte compartido entre fans).</li>
+        <li><strong>Panel de Control Administrativo (Backoffice):</strong> Panel <code>/admin</code> con métricas en tiempo real, validación manual de pedidos, gestión de eventos y catálogo, administración de roles y log de auditoría.</li>
+    </ol>
+
+    <blockquote>
+        <strong>Contexto de Migración:</strong> El sistema fue rediseñado y migrado desde un proyecto legacy con backend Python/Flask hacia la arquitectura actual en <strong>Astro</strong> y <strong>Tailwind CSS v4</strong>, manteniendo compatibilidad de contraseñas previas mediante verificación dual <code>scrypt</code> / <code>pbkdf2:sha256</code>.
+    </blockquote>
+
+    <h2>3. OBJETIVOS DEL PROYECTO</h2>
+    <h3>Objetivos Comerciales</h3>
+    <ul>
+        <li><strong>Reducción del Abandono de Carrito:</strong> Checkout rápido sin pasos innecesarios, adaptable a smartphones.</li>
+        <li><strong>Generación de Ingresos Recurrentes:</strong> Captación de usuarios al Club VIP con planes mensuales ($10 individual / $30 familiar).</li>
+        <li><strong>Monetización Integral del Espectáculo:</strong> Venta de parqueaderos vigilados ($12.00), tarjetas digitales holográficas NFC ($25.00) y buses de transporte interprovincial ($35.00).</li>
+    </ul>
+
+    <h3>Objetivos Técnicos</h3>
+    <ul>
+        <li><strong>Rendimiento en Picos de Preventa:</strong> Renderizado desde el servidor (SSR) optimizado para alta concurrencia mediante Vercel Serverless.</li>
+        <li><strong>Seguridad de Grado Bancario:</strong> Autenticación con cookies <code>httpOnly</code>, tokens firmados con HMAC SHA-256 y hashing moderno con <code>scrypt</code>.</li>
+        <li><strong>Mantenibilidad y Tipado Estricto:</strong> Base de código en TypeScript y sincronización de base de datos declarativa con Prisma ORM.</li>
+    </ul>
+
+    <h2>4. PERFILES DE USUARIO (BUYER PERSONAS)</h2>
+    <ul>
+        <li><strong>Fan / Asistente Frecuente:</strong> Compra boletos rápidamente, revisa mapas de localidades, descarga tickets en su wallet y coordina viajes compartidos.</li>
+        <li><strong>Miembro VIP:</strong> Fanático leal que busca filas prioritarias en recintos, descuentos en mercancía y acceso exclusivo al ecosistema TicketAPP.</li>
+        <li><strong>Administrador / Operador de Boletería:</strong> Personal que da de alta los conciertos, configura precios por localidad, aprueba o rechaza órdenes y monitorea ingresos.</li>
+    </ul>
+
+    <h2>5. ARQUITECTURA TÉCNICA Y STACK</h2>
+    <table>
+        <tr>
+            <th>Capa</th>
+            <th>Tecnología</th>
+            <th>Función Principal</th>
+        </tr>
+        <tr>
+            <td><strong>Frontend & SSR</strong></td>
+            <td>Astro 7.0 + TypeScript</td>
+            <td>Renderizado en servidor, componentes modulares y View Transitions (<code>ClientRouter</code>).</td>
+        </tr>
+        <tr>
+            <td><strong>Diseño & Estilos</strong></td>
+            <td>Tailwind CSS v4</td>
+            <td>Estilos atómicos, paleta en gradientes, soporte nativo de Dark Mode persistente en <code>localStorage</code>.</td>
+        </tr>
+        <tr>
+            <td><strong>Capa de Datos & ORM</strong></td>
+            <td>Prisma ORM 7 + PostgreSQL</td>
+            <td>Consultas tipadas, migraciones declarativas y adaptador de pool de conexiones para Neon Serverless.</td>
+        </tr>
+        <tr>
+            <td><strong>Seguridad & Sesiones</strong></td>
+            <td>Crypto nativo (scrypt + HMAC SHA-256)</td>
+            <td>Generación y verificación de tokens de sesión y contraseñas sin dependencias externas pesadas.</td>
+        </tr>
+        <tr>
+            <td><strong>Multimedia</strong></td>
+            <td>Cloudinary REST API</td>
+            <td>Subida directa y optimización de afiches de conciertos y fotografías de mercancía.</td>
+        </tr>
+    </table>
+
+    <h2>6. MODELO DE DATOS (PRISMA SCHEMA)</h2>
+    <p>La base de datos cuenta con 14 modelos relacionales:</p>
+    <table>
+        <tr>
+            <th>Entidad</th>
+            <th>Campos Clave</th>
+            <th>Propósito</th>
+        </tr>
+        <tr>
+            <td><code>Usuario</code></td>
+            <td>id, nombre, username, email, password, rol, esVip, resetToken</td>
+            <td>Cuentas de clientes y administradores con control de privilegios.</td>
+        </tr>
+        <tr>
+            <td><code>Evento</code></td>
+            <td>id, titulo, descripcion, fecha, lugar, activo, imagenUrl, categoria</td>
+            <td>Cartelera oficial de conciertos y fechas programadas.</td>
+        </tr>
+        <tr>
+            <td><code>TipoBoleto</code></td>
+            <td>id, evento_id, nombre, precio</td>
+            <td>Localidades y precios específicos por evento (General, VIP, etc.).</td>
+        </tr>
+        <tr>
+            <td><code>Mercancia</code></td>
+            <td>id, titulo, descripcion, precio, categoria, colores, imagenUrl, activo</td>
+            <td>Artículos de la tienda oficial (ropa, coleccionables).</td>
+        </tr>
+        <tr>
+            <td><code>InventarioMercancia</code></td>
+            <td>id, mercancia_id, talla, stock</td>
+            <td>Existencias por talla (S, M, L, XL) para control de inventario.</td>
+        </tr>
+        <tr>
+            <td><code>Pedido</code></td>
+            <td>id, fecha, total, estado, usuarioId</td>
+            <td>Cabecera de transacciones de compra (+10% de fee).</td>
+        </tr>
+        <tr>
+            <td><code>PedidoItem</code></td>
+            <td>id, cantidad, precioUn, pedidoId, eventoId, mercanciaId, talla</td>
+            <td>Líneas de detalle de cada pedido.</td>
+        </tr>
+        <tr>
+            <td><code>SolicitudVip</code></td>
+            <td>id, usuarioId, estado, fecha</td>
+            <td>Peticiones enviadas por usuarios para activar membresía VIP.</td>
+        </tr>
+        <tr>
+            <td><code>MensajeChat</code></td>
+            <td>id, texto, fecha, usuarioId</td>
+            <td>Mensajes comunitarios de coordinación de transporte (CarPool).</td>
+        </tr>
+        <tr>
+            <td><code>Noticia</code></td>
+            <td>id, titulo, resumen, contenido, imagenUrl, activo, fechaPub</td>
+            <td>Artículos informativos y primicias de espectáculos.</td>
+        </tr>
+        <tr>
+            <td><code>PreguntaFrecuente</code></td>
+            <td>id, pregunta, respuesta, activo</td>
+            <td>Centro de preguntas frecuentes con búsqueda reactiva.</td>
+        </tr>
+        <tr>
+            <td><code>Auditoria</code></td>
+            <td>id, accion, tabla, detalle, fecha, usuarioId</td>
+            <td>Bitácora de seguridad y trazabilidad administrativa.</td>
+        </tr>
+        <tr>
+            <td><code>Configuracion</code></td>
+            <td>id, clave, valor</td>
+            <td>Configuraciones dinámicas (ej: <code>landing_gif</code> del Hero).</td>
+        </tr>
+    </table>
+
+    <h2>7. MÓDULOS DEL SISTEMA</h2>
+    <ul>
+        <li><strong>Portal Principal (<code>/</code>):</strong> Hero con banner dinámico, guía de compra en 3 pasos, carrusel de eventos con precio mínimo, mercancía y noticias destacadas.</li>
+        <li><strong>Cartelera y Ficha de Evento (<code>/eventos</code>, <code>/eventos/[id]</code>):</strong> Visualización de conciertos, selector de tipos de entrada e integración directa al carrito.</li>
+        <li><strong>E-Commerce Oficial (<code>/tienda</code>):</strong> Filtros por tipo de producto, selector de tallas y colores según inventario real.</li>
+        <li><strong>Carrito y Checkout (<code>/carrito</code>):</strong> Resumen con cálculo automático de tarifas de servicio, pago con tarjeta y emisión de órdenes.</li>
+        <li><strong>Club VIP y TicketAPP (<code>/precios-vip</code>):</strong> Catálogo de planes, chat de carpooling en vivo, reserva de parqueaderos, pases NFC y convenios bancarios.</li>
+        <li><strong>Portal del Cliente (<code>/perfil</code>):</strong> Consulta de próximos conciertos, botón de descarga simulada de tickets para Wallet, historial de facturas.</li>
+        <li><strong>Seguridad y Cuentas (<code>/auth</code>, <code>/olvide-password</code>, <code>/reset-password</code>):</strong> Inicio de sesión, registro, recuperación de contraseñas mediante tokens seguros.</li>
+        <li><strong>Panel de Control Administrativo (<code>/admin</code>):</strong> Métricas globales, módulo de aprobaciones de pedidos y suscripciones VIP, mantenimiento de conciertos, mercancía, noticias, usuarios y log de auditoría.</li>
+    </ul>
+
+    <h2>8. MATRIZ DE RUTAS (SITEMAP)</h2>
+    <pre>
+/                            -> Página de inicio y escaparate principal
+├── /eventos                 -> Catálogo de conciertos
+│   └── /eventos/[id]        -> Ficha técnica y selección de boletos
+├── /tienda                  -> Tienda oficial de mercancía
+├── /noticias                -> Noticias del mundo musical
+│   └── /noticias/[id]       -> Lectura de artículo completo
+├── /precios-vip             -> Planes de membresía y TicketAPP
+├── /ayuda                   -> Centro de preguntas frecuentes y soporte
+├── /carrito                 -> Pasarela de checkout y pago
+├── /auth                    -> Login y Registro de usuarios
+├── /perfil                  -> Mi cuenta, boletos y facturas
+├── /solicitar-vip           -> Endpoint para solicitud de membresía
+├── /api/chat                -> Endpoint REST para chat de CarPool
+└── /admin                   -> Panel administrativo (Protegido por Middleware)
+    ├── /admin/aprobaciones  -> Aprobación de pedidos y VIPs
+    ├── /admin/eventos       -> Gestión de fechas y localidades
+    ├── /admin/mercancia     -> Gestión de catálogo de tienda
+    ├── /admin/noticias      -> Editor de noticias
+    ├── /admin/usuarios      -> Gestión de roles y estado VIP
+    ├── /admin/ayuda         -> Editor de FAQs
+    └── /admin/auditoria     -> Registro histórico de operaciones
+    </pre>
+
+    <h2>9. SEGURIDAD Y POLÍTICAS DE ACCESO</h2>
+    <ul>
+        <li><strong>Middleware RBAC:</strong> Validación en tiempo de ejecución en cada solicitud. Las rutas <code>/admin/*</code> exigen rol de administrador; las rutas <code>/perfil</code> requieren sesión activa.</li>
+        <li><strong>Criptografía Moderna:</strong> Contraseñas procesadas mediante <code>scrypt</code> con sal única por usuario, mitigando ataques de diccionario o tablas arcoíris.</li>
+        <li><strong>Protección de Cookies:</strong> Flags de seguridad estrictos (<code>httpOnly: true</code>, <code>secure: true</code>, <code>sameSite: 'strict'</code>).</li>
+    </ul>
+
+    <h2>10. ROADMAP Y PRÓXIMAS ETAPAS (RECOMENDACIONES)</h2>
+    <table>
+        <tr>
+            <th>Prioridad</th>
+            <th>Característica</th>
+            <th>Impacto Esperado</th>
+        </tr>
+        <tr>
+            <td><span class="badge">Alta</span></td>
+            <td>Integración de Pasarela Real (Stripe / Payphone)</td>
+            <td>Reemplazo de la simulación actual por cobros reales con tarjetas internacionales y locales.</td>
+        </tr>
+        <tr>
+            <td><span class="badge">Alta</span></td>
+            <td>Generación de PDFs con Códigos QR Únicos</td>
+            <td>Emisión de entradas digitales seguras y verificables en puerta mediante escáner móvil.</td>
+        </tr>
+        <tr>
+            <td><span class="badge">Media</span></td>
+            <td>Servicio de Correo Transaccional (Resend / SendGrid)</td>
+            <td>Envío automático de confirmaciones de compra, tickets adjuntos y enlaces de restablecimiento de contraseña.</td>
+        </tr>
+        <tr>
+            <td><span class="badge">Media</span></td>
+            <td>Chat en Vivo por WebSockets</td>
+            <td>Coordinación instantánea en la comunidad de Carpool sin necesidad de sondeo REST.</td>
+        </tr>
+    </table>
+
+    <div class="footer">
+        © 2026 TicketNow - Proyecto generado con Astro, Tailwind CSS v4 y Prisma ORM.
+    </div>
+
+</body>
+</html>

@@ -1,12 +1,12 @@
 ---
+import Logo from '../common/Logo.astro';
 const isLogged = !!Astro.locals.userId;
 const isAdmin = Astro.locals.rol === 'admin';
 ---
 <header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-[#0a0a0e]/80 backdrop-blur-md border-b border-gray-200 dark:border-white/5 transition-colors duration-300">
     <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-        <a href="/" class="text-xl font-bold text-gray-900 dark:text-white tracking-tight flex items-center gap-2">
-            <svg class="w-6 h-6 text-purple-600 dark:text-purple-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-            TicketNow
+        <a href="/" class="transition-opacity hover:opacity-90" aria-label="TicketNow Inicio">
+            <Logo size="md" />
         </a>
 
         <nav class="hidden md:flex gap-8 text-sm font-medium text-gray-600 dark:text-gray-300">

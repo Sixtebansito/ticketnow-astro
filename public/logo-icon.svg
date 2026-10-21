@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="tnTicketGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5" />
+      <stop offset="30%" stop-color="#7C3AED" />
+      <stop offset="70%" stop-color="#9333EA" />
+      <stop offset="100%" stop-color="#EC4899" />
+    </linearGradient>
+
+    <linearGradient id="tnBoltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#F5F3FF" />
+    </linearGradient>
+
+    <linearGradient id="tnStarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+
+    <filter id="tnGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#7C3AED" flood-opacity="0.45" />
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#4F46E5" flood-opacity="0.35" />
+    </filter>
+
+    <filter id="tnBoltShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.2" />
+    </filter>
+  </defs>
+
+  <g filter="url(#tnGlow)">
+    <path d="
+      M 116 46 
+      L 396 46 
+      A 52 52 0 0 1 448 98 
+      L 448 220 
+      A 36 36 0 0 0 448 292 
+      L 448 414 
+      A 52 52 0 0 1 396 466 
+      L 116 466 
+      A 52 52 0 0 1 64 414 
+      L 64 292 
+      A 36 36 0 0 0 64 220 
+      L 64 98 
+      A 52 52 0 0 1 116 46 
+      Z
+    " fill="url(#tnTicketGrad)" />
+
+    <path d="
+      M 116 50 
+      L 396 50 
+      A 48 48 0 0 1 444 98 
+      L 444 218 
+      A 38 38 0 0 0 444 294 
+      L 444 414 
+      A 48 48 0 0 1 396 462 
+      L 116 462 
+      A 48 48 0 0 1 68 414 
+      L 68 294 
+      A 38 38 0 0 0 68 218 
+      L 68 98 
+      A 48 48 0 0 1 116 50 
+      Z
+    " fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="4" />
+  </g>
+
+  <line x1="112" y1="256" x2="400" y2="256" 
+        stroke="rgba(255,255,255,0.45)" stroke-width="6" stroke-dasharray="14 12" stroke-linecap="round" />
+
+  <path d="
+    M 160 114 
+    L 352 114 
+    C 362 114 370 122 370 132 
+    L 370 156 
+    C 370 166 362 174 352 174 
+    L 292 174 
+    L 250 268 
+    L 322 268 
+    C 331 268 335 279 329 287 
+    L 224 416 
+    C 217 425 202 418 206 406 
+    L 242 304 
+    L 174 304 
+    C 165 304 161 293 167 285 
+    L 220 174 
+    L 160 174 
+    C 150 174 142 166 142 156 
+    L 142 132 
+    C 142 122 150 114 160 114 
+    Z
+  " fill="url(#tnBoltGrad)" filter="url(#tnBoltShadow)" />
+
+  <path d="
+    M 398 94 
+    L 403 110 
+    L 419 115 
+    L 403 120 
+    L 398 136 
+    L 393 120 
+    L 377 115 
+    L 393 110 
+    Z
+  " fill="url(#tnStarGrad)" />
+</svg>
